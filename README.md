@@ -53,4 +53,12 @@ codex plugin list -m huimeng-plugins
 - 工程按当前对话和视频区分。默认数据目录为 `%USERPROFILE%\Videos\绘梦`，可用环境变量 `HUIMENG_HOME` 指定绝对路径。素材库、壁纸和配方在本机共享。
 - 通过路径打开会引用原件，拖入会生成本机副本。媒体处理在本机运行。请助手理解画面时，被读取的帧和批注会进入对话上下文。
 - 平板连接默认关闭。开启后通过局域网 HTTP 传输画面和笔迹，只在可信网络配对。不要公开转发配对码或面板地址。
-- 本仓库只包含通用插件、文档、界面演示图及随附字体。模型权重和运行环境需自行准备。字体授权见 [OFL.txt](huimeng/skills/huimeng-review/scripts/OFL.txt)，仅适用于随附字体。
+- 本仓库只包含通用插件、文档、界面演示图及随附字体。模型权重和运行环境需自行准备。
+
+## 许可与署名
+
+绘梦通用版的源码和随附文档采用 [MIT 许可证](LICENSE)。版权所有 © 2026 [@kevin047mht](https://github.com/kevin047mht)。
+
+可商用、修改和再分发。提供软件副本或其重要部分时，请保留上述版权声明和 MIT 许可声明。[插件目录内](huimeng/LICENSE)也附有完整许可文本。
+
+随附的 Framecut Maru 字体单独适用 [SIL Open Font License 1.1](huimeng/skills/huimeng-review/scripts/OFL.txt)。外部依赖和模型遵循各自的许可证。
