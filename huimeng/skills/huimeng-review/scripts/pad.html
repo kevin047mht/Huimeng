@@ -1,0 +1,334 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="绘梦画板">
+<meta name="theme-color" content="#0d141b">
+<title>绘梦画板</title>
+<script>
+'use strict';
+let ticket=location.hash.slice(1);
+if(location.hash)history.replaceState(null,'',location.pathname);
+</script>
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+[hidden]{display:none!important}
+:root{color-scheme:dark;--mint:#9ef4d6;--dim:#a9bdcb;--line:#dceafd1c}
+body{margin:0;background:radial-gradient(ellipse at 0 0,#1c393d,transparent 62%),radial-gradient(ellipse at 85% 105%,#252944,transparent 55%),#0b1017;color:#f2f9fc;font:15px/1.5 -apple-system,BlinkMacSystemFont,"Segoe UI","Microsoft Yahei",sans-serif;overscroll-behavior:none;-webkit-user-select:none;user-select:none}
+button,input{font:inherit;color:inherit;border:0;border-radius:14px}
+button{display:inline-flex;align-items:center;justify-content:center;min-height:44px;min-width:44px;padding:0 12px;gap:6px;background:transparent;touch-action:manipulation;cursor:pointer;white-space:nowrap}
+button:active{background:#a5d4fe25}button:disabled{opacity:.5}button[aria-pressed=true]{background:#9ef4d617;color:var(--mint);box-shadow:inset 0 0 0 1px #9ef4d644}
+svg{width:23px;height:23px;fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round;stroke-linecap:round;pointer-events:none;flex:none}
+#shell{height:100vh;height:100dvh;padding:max(9px,env(safe-area-inset-top)) max(14px,env(safe-area-inset-right)) max(12px,env(safe-area-inset-bottom)) max(14px,env(safe-area-inset-left));display:flex;flex-direction:column;gap:12px}
+header,nav,.brand,.tools,.colors{display:flex;align-items:center}
+header{gap:14px}.brand{font-size:18px;font-weight:650;letter-spacing:.02em;gap:9px}
+.brand svg{width:35px;height:35px;padding:5px;border-radius:12px;background:linear-gradient(125deg,#acfff0,#87dacf);color:#0c3738;stroke-width:2}
+#status{color:var(--mint);font-size:13px;display:flex;align-items:center;gap:7px;margin-right:auto}
+#status:before{content:'';width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 10px currentColor}
+#status[data-warn]{color:#ffbf8a}#time{font:600 16px ui-monospace,monospace;color:#c9deea}
+#leave{color:var(--dim);border:1px solid var(--line)}
+#work{display:flex;flex-direction:column;flex:1;min-height:0;gap:11px}
+#stage{position:relative;display:grid;place-items:center;isolation:isolate;background:#070b10b0;border:1px solid var(--line);border-radius:15px;overflow:hidden;flex:1;min-height:0}
+#paper{position:absolute;display:block;inset:0;margin:auto;touch-action:none;-webkit-touch-callout:none;background:#080b10}
+#hint{color:var(--dim);margin:0 18px;text-align:center}
+.card,nav{background:linear-gradient(145deg,#ffffff0d,#b1e6ff05),#16202cc9;box-shadow:0 10px 32px #0003,inset 0 1px #ffffff15;border:1px solid var(--line);-webkit-backdrop-filter:blur(24px);backdrop-filter:blur(24px)}
+nav{border-radius:21px;margin:auto;justify-content:center;flex-wrap:wrap;gap:6px;padding:6px;max-width:100%}
+.tools,.colors{gap:1px}.tools button{flex-direction:column;gap:2px;font-size:11px;min-width:56px;padding:5px 10px}
+.sep{width:1px;height:26px;background:var(--line);margin:0 2px}
+.colors button{padding:0;min-width:40px;background:none;box-shadow:none}
+.colors button:after{content:'';background:var(--swatch);height:22px;width:22px;display:block;border-radius:100%;border:1px solid #ffffff20}
+.colors button[aria-pressed=true]:after{box-shadow:0 0 0 3px #26343f,0 0 0 5px var(--swatch)}
+#pencil,#undo{font-size:13px}
+#join{margin:auto;width:min(390px,100%);padding:26px;border-radius:26px}
+#join h1{font-size:24px;margin:0 0 7px;letter-spacing:.02em}p{margin:0;color:var(--dim)}
+input{width:100%;background:#060b147d;box-shadow:inset 0 0 0 1px var(--line);padding:13px 0 13px .38em;margin:22px 0 13px;text-align:center;font:500 24px ui-monospace,monospace;letter-spacing:.38em;outline:none;-webkit-user-select:text;user-select:text}
+input:focus{box-shadow:inset 0 0 0 1px #99efcebd}
+#connect{background:var(--mint);color:#0b393c;font-weight:650;width:100%;min-height:48px}
+#message{font-size:13px;min-height:2em;padding-top:14px}
+@media(max-width:840px){.tools button{min-width:46px;padding:4px 7px}#pencil,#undo{padding:0 8px}.sep{display:none}nav{gap:2px}}
+@media(max-width:630px){header{gap:8px}.brand{font-size:15px;gap:5px}.brand svg{width:29px;height:29px}#status,#time{font-size:12px}#shell{gap:6px}#leave{font-size:13px;padding:0 8px}.tools{flex-basis:100%;justify-content:space-evenly}#work{gap:6px}#pencil,#undo{font-size:12px;padding:0 6px}.colors button{min-width:36px}nav{padding:4px}.brand span{display:none}}
+@media(max-height:520px){#shell{gap:4px;padding-top:3px;padding-bottom:5px}#work{gap:5px}.tools button span,#undo span,.sep{display:none}.tools button{min-width:40px}.colors button{min-width:35px}nav{padding:2px}#join{padding:12px 20px}input{margin:10px 0}}
+</style>
+<style>.brand svg{padding:0;background:none;stroke:none}</style></head>
+<body>
+<div id="shell">
+<header><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 48 48" aria-hidden="true" fill="none" stroke="none"><defs><linearGradient id="dreammark" x2=".95" y2="1"><stop stop-color="#fff1c3"/><stop offset=".32" stop-color="#ffadc4"/><stop offset=".61" stop-color="#b8adff"/><stop offset="1" stop-color="#78ffdf"/></linearGradient></defs><rect width="48" height="48" rx="14" fill="#14162b"/><path fill="url(#dreammark)" d="M23 5C15 10 12 18 14 25c4 12 19 12 28-2C41 39 25 46 13 39 0 31 4 9 23 5Z"/><path d="M20 15Q20 12 23 14L34 21Q36 22.5 34 24L23 30Q20 32 20 29Z" fill="#fff7eb"/><path d="M36 4Q37 10 43 11Q37 12 36 18Q35 12 29 11Q35 10 36 4Z" fill="#ffdc94"/></svg><span>绘梦画板</span></div>
+<div id="status" role="status">待连接</div><time id="time" hidden>00:00.000</time><button id="leave" hidden>断开</button></header>
+<form class="card" id="join">
+<h1>连接电脑</h1><p>在电脑端打开绘梦的平板连接，输入本次配对码。</p>
+<input id="code" aria-label="六位配对码" autocomplete="off" inputmode="numeric" pattern="[0-9]{6}" maxlength="6" placeholder="000000" required>
+<button id="connect">连接画板</button>
+<p id="message" role="status">请让两台设备接入同一可信局域网。</p>
+</form>
+<main id="work" hidden>
+<div id="stage"><p id="hint">等待电脑画面…</p><canvas id="paper" aria-label="在当前视频帧上画线或选点" hidden></canvas></div>
+<nav aria-label="绘画工具">
+<div class="tools">
+<button data-tool="pen" aria-label="画笔" aria-pressed="true"><svg viewBox="0 0 24 24"><path d="M3 21l1-5L17 3a2.8 2.8 0 0 1 4 4L8 20zM14 6l4 4"/></svg><span>画笔</span></button>
+<button data-tool="pin" aria-label="指点"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8"/><circle cx="12" cy="12" r="2" fill="currentColor"/></svg><span>指点</span></button>
+<button data-tool="arrow" aria-label="箭头"><svg viewBox="0 0 24 24"><path d="M4 20 20 4M7 4h13v13"/></svg><span>箭头</span></button>
+<button data-tool="rect" aria-label="矩形"><svg viewBox="0 0 24 24"><rect x="3" y="5" width="18" height="14" rx="1"/></svg><span>矩形</span></button>
+<button data-tool="ellipse" aria-label="椭圆"><svg viewBox="0 0 24 24"><ellipse cx="12" cy="12" rx="9" ry="7.5"/></svg><span>椭圆</span></button>
+</div>
+<i class="sep"></i><div class="colors" id="colors"></div><i class="sep"></i>
+<button id="undo" aria-label="撤销上一笔"><svg viewBox="0 0 24 24"><path d="m9 4-6 6 6 6M3 10h11a6 6 0 0 1 6 6v3"/></svg><span>撤销</span></button>
+<button id="pencil" aria-pressed="false">仅用笔</button>
+</nav>
+</main></div>
+<script>
+const $=s=>document.getElementById(s),cv=$('paper'),ctx=cv.getContext('2d');
+const savedName='framecut.pad.session';
+function session(value){
+ try{
+  if(value===undefined)return sessionStorage.getItem(savedName);
+  if(value)sessionStorage.setItem(savedName,value);else sessionStorage.removeItem(savedName);
+ }catch{}
+}
+function ident(){return Array.from(crypto.getRandomValues(new Uint8Array(10)),x=>x.toString(16).padStart(2,'0')).join('')}
+let scene='',hold=null,holdAck='';
+let key='',frame=null,img=null,tool='pen',color='#ffae68',penOnly=false,penUntil=0;
+let draft=null,contact=null,out=[],sent=[],scratch=null,timer=null,working=false,waiting=0,epoch=0,fault='',failures=0;
+function status(text,warn=false){
+ if($('status').textContent!==text)$('status').textContent=text;
+ $('status').toggleAttribute('data-warn',warn)
+}
+function indicator(){
+ if(!key)return;
+ if(failures)status('重连中',true);
+ else if(hold)status(draft?'抬笔后切换视频':'切换视频中');
+ else if(fault)status(fault,true);
+ else if(draft)status('已锁帧');
+ else if(out.length||waiting)status('同步笔迹');
+ else status(frame?'跟随电脑':'已连接');
+}
+function stamp(t){
+ const ms=Math.round(t*1000),digits=(n,k=2)=>String(n).padStart(k,'0');
+ return digits(Math.floor(ms/60000))+':'+digits(Math.floor(ms/1000)%60)+'.'+digits(ms%1000,3)
+}
+function display(on){
+ $('join').hidden=on;$('work').hidden=!on;$('leave').hidden=!on;$('time').hidden=!on;
+ $('hint').hidden=!!frame;cv.hidden=!frame;
+}
+function idle(msg){
+ epoch++;scene='';hold=null;holdAck='';clearTimeout(timer);timer=null;key='';session(null);working=false;frame=img=draft=contact=scratch=null;
+ sent=[];out=[];waiting=failures=0;fault='';cv.width=1;cv.height=1;
+ display(false);status('待连接');$('message').textContent=msg;$('connect').disabled=false;$('code').value='';
+}
+async function request(path,body){
+ const controller=new AbortController(),tid=setTimeout(()=>controller.abort(),5000);
+ try{
+  const response=await fetch(path,{method:'POST',cache:'no-store',credentials:'omit',headers:{'Content-Type':'application/json'},body:JSON.stringify(body),signal:controller.signal});
+  if(!response.ok)throw response.status;
+  return await response.json()
+ }finally{clearTimeout(tid)}
+}
+function begin(token){
+ epoch++;key=token;session(key);$('code').value='';$('time').textContent='--:--.---';display(true);indicator();view(epoch)
+}
+async function pair(value){
+ if(!value||$('connect').disabled)return;
+ $('connect').disabled=true;status('连接中');$('message').textContent='正在等待电脑回应…';
+ try{
+  const result=await request('/pair',{ticket:value});
+  if(!result.key)throw 403;
+  begin(result.key)
+ }catch(err){idle(err===403?'配对码无效或已用过，请在电脑上重新开启连接。':'无法连接，请检查电脑上的画板地址和网络。')}
+}
+$('join').onsubmit=e=>{e.preventDefault();pair($('code').value.trim())};
+$('code').oninput=e=>e.target.value=e.target.value.replace(/\D/g,'').slice(0,6);
+$('leave').onclick=async()=>{
+ if(draft||out.length||waiting){
+  if(!confirm('还有笔迹未同步。仍要断开吗？'))return
+ }
+ let token=key;
+ idle('已断开。重新连接时，请在电脑上开启平板画板。');
+ try{await request('/poll',{key:token,event:{action:'leave'}})}catch{}
+};
+function fit(){
+ if(!img)return;
+ let a=$('stage'),scale=Math.min(a.clientWidth/img.width,a.clientHeight/img.height);
+ cv.style.width=img.width*scale+'px';cv.style.height=img.height*scale+'px'
+}
+if(window.ResizeObserver)new ResizeObserver(fit).observe($('stage'));
+window.addEventListener('resize',fit);
+function draw(a){
+ let w=cv.width,h=cv.height,k=w/Math.max(280,cv.clientWidth),pts=a.pts;
+ let [x,y]=pts[0],[X,Y]=pts[pts.length-1];x*=w;y*=h;X*=w;Y*=h;
+ ctx.strokeStyle=ctx.fillStyle=a.color;ctx.lineWidth=3*k;ctx.lineJoin=ctx.lineCap='round';ctx.beginPath();
+ if(a.tool==='pin'||pts.length===1){ctx.arc(x,y,5*k,0,2*Math.PI);ctx.fill();return}
+ if(a.tool==='rect')ctx.rect(x,y,X-x,Y-y);
+ else if(a.tool==='ellipse')ctx.ellipse((x+X)/2,(y+Y)/2,Math.abs(x-X)/2,Math.abs(y-Y)/2,0,0,Math.PI*2);
+ else{
+  ctx.moveTo(x,y);for(let i=1;i<pts.length;i++)ctx.lineTo(pts[i][0]*w,pts[i][1]*h);
+  if(a.tool==='arrow'){
+   let theta=Math.atan2(Y-y,X-x);
+   for(let angle of [theta+.48,theta-.48]){ctx.moveTo(X,Y);ctx.lineTo(X-Math.cos(angle)*18*k,Y-Math.sin(angle)*18*k)}
+  }
+ }
+ ctx.stroke()
+}
+function paint(){
+ if(!img)return;
+ ctx.drawImage(img,0,0,cv.width,cv.height);for(let s of sent)draw(s);if(draft)draw(draft)
+}
+let redraw=0;
+function soon(){if(!redraw)redraw=requestAnimationFrame(()=>{redraw=0;paint()})}
+async function show(candidate,generation){
+ const image=new Image();
+ image.src=candidate.jpeg;
+ await image.decode();
+ if(epoch!==generation||draft||out.length||waiting)return;
+ sent.length=0;frame=candidate;img=image;
+ if(cv.width!==img.width||cv.height!==img.height){cv.width=img.width;cv.height=img.height}
+ cv.hidden=false;$('hint').hidden=true;fit();paint();$('time').textContent=stamp(frame.t)
+}
+async function view(generation){
+ let errors=0;
+ while(key&&epoch===generation){
+  try{
+   let r=await request('/view',{key,seq:frame?.seq,hold,locked:!!(draft||out.length)});
+   if(epoch!==generation)return;
+   if(r.scene!==scene){
+    scene=r.scene;img=frame=draft=contact=scratch=null;sent=[];out=[];waiting=0;
+    cv.hidden=true;$('time').textContent='--:--.---';$('hint').hidden=false;
+    fault='';holdAck=''
+   }
+   hold=r.hold||null;waiting=r.waiting||0;
+   if(hold&&!draft&&!out.length&&!scratch&&holdAck!==hold)schedule(0);
+   if(r.frame&&!draft&&!out.length&&!waiting&&!hold)await show(r.frame,generation);
+   if(epoch!==generation)return;
+   if(!waiting&&!r.frame&&!draft&&!out.length&&sent.length){sent.length=0;paint()}
+   errors=0;indicator();
+   if(draft||out.length||waiting||hold||document.hidden)await new Promise(ok=>setTimeout(ok,document.hidden?400:45))
+  }catch(error){
+   if(epoch!==generation)return;
+   if(error===403||++errors>=12){idle('连接已结束，请在电脑上重新开启画板。');return}
+   status('画面重连中',true);await new Promise(ok=>setTimeout(ok,Math.min(1200,errors*150)))
+  }
+ }
+}
+function schedule(delay){
+ if(!key||working)return;
+ clearTimeout(timer);timer=setTimeout(()=>{timer=null;poll()},delay)
+}
+async function poll(){
+ if(!key||working)return;
+ working=true;
+ const generation=epoch,final=out[0],event=final||scratch;
+ if(event===scratch)scratch=null;
+ const held=hold&&!draft&&!out.length&&!event?hold:null;
+ let delay=12;
+ try{
+  const r=await request('/poll',{key,scene,event,held});
+  if(epoch!==generation)return;
+  if(r.scene!==scene||r.stale){if(final===out[0]&&final)out.shift();return}
+  if(held)holdAck=held;
+  if(final&&out[0]===final)out.shift();
+  waiting=r.waiting||0;failures=0;
+  delay=out.length?0:8
+ }catch(error){
+  if(epoch!==generation)return;
+  if(error===403){idle(out.length||waiting?'已断开，最后几笔可能未送达。请在电脑上重新配对。':'连接已结束，请在电脑上重新开启画板。');return}
+  failures++;
+  if(error===400&&final&&failures>6){
+   out.shift();sent=sent.filter(x=>x.id!==final.id);fault='请重画上一笔';failures=0;paint()
+  }
+  if(failures>=12){idle('连接中断，请检查网络并重新配对。最后几笔可能未送达。');return}
+  delay=Math.min(1800,200*failures)
+ }finally{
+  if(epoch===generation){working=false;indicator();if(out.length||scratch||(hold&&!draft&&holdAck!==hold))schedule(delay)}
+ }
+}
+function point(ev){
+ const r=cv.getBoundingClientRect(),unit=x=>Math.round(Math.max(0,Math.min(1,x))*100000)/100000;
+ return [unit((ev.clientX-r.left)/r.width),unit((ev.clientY-r.top)/r.height)]
+}
+function update(ev){
+ if(!draft)return;
+ const pts=draft.pts,pt=point(ev),prev=pts[pts.length-1];
+ if(draft.tool==='pen'){
+  if(prev[0]===pt[0]&&prev[1]===pt[1])return;
+  if(pts.length>=4096)draft.pts=pts.filter((_,i)=>!(i%2));
+  draft.pts.push(pt)
+ }else if(draft.tool!=='pin')pts[1]=pt;
+ scratch={...draft,action:'ink'};soon();if(!working&&!timer)schedule(10)
+}
+function cancel(){
+ if(!draft)return;
+ contact=null;draft=null;scratch={action:'cancel'};paint();indicator();schedule(1)
+}
+cv.onpointerdown=ev=>{
+ ev.preventDefault();
+ if(!frame||!key||hold||ev.button!==0||out.length>=20)return;
+ if(ev.pointerType==='pen'){
+  penUntil=performance.now()+750;
+  if(draft&&contact!==ev.pointerId)cancel()
+ }else if(penOnly||performance.now()<penUntil||!ev.isPrimary||Math.max(ev.width,ev.height)>48)return;
+ if(draft)return;
+ contact=ev.pointerId;cv.setPointerCapture(contact);
+ draft={id:ident(),frame:frame.seq,tool,color,pts:[point(ev)]};fault='';
+ scratch={...draft,action:'ink'};indicator();paint();schedule(0)
+};
+cv.onpointermove=ev=>{
+ if(!draft||contact!==ev.pointerId)return;
+ ev.preventDefault();
+ if(draft.tool==='pen'&&ev.getCoalescedEvents)for(let e of ev.getCoalescedEvents())update(e);
+ update(ev)
+};
+cv.onpointerup=ev=>{
+ if(!draft||contact!==ev.pointerId)return;
+ ev.preventDefault();update(ev);
+ if(ev.pointerType==='pen')penUntil=performance.now()+750;
+ const p=draft.pts;if(p.length===1||(p.length===2&&p[0][0]===p[1][0]&&p[0][1]===p[1][1])){draft.tool='pin';p.length=1}
+ const event={...draft,action:'end'};
+ out.push(event);sent.push(event);contact=null;draft=null;scratch=null;paint();indicator();schedule(0)
+};
+cv.onpointercancel=cv.onlostpointercapture=ev=>{if(ev.pointerId===contact)cancel()};
+cv.oncontextmenu=ev=>ev.preventDefault();
+window.addEventListener('blur',cancel);
+document.addEventListener('visibilitychange',()=>{if(document.hidden)cancel();else schedule(0)});
+// Some tablet browsers suppress the compatibility click after a drawing gesture.
+// Complete touch or pen taps directly, preserving mouse and keyboard activation.
+function bindTap(button,activate){
+ let active=null,handled=-Infinity;
+ button.onpointerdown=ev=>{
+  if(ev.pointerType==='mouse'){handled=-Infinity;return}
+  if(ev.isPrimary!==false&&ev.button===0)active=ev.pointerId
+ };
+ button.onpointercancel=ev=>{if(active===ev.pointerId)active=null};
+ button.onpointerup=ev=>{
+  if(ev.pointerType==='mouse'||ev.pointerId!==active)return;
+  active=null;handled=performance.now();
+  const r=button.getBoundingClientRect();
+  if(ev.clientX<r.left||ev.clientX>r.right||ev.clientY<r.top||ev.clientY>r.bottom)return;
+  ev.preventDefault();activate()
+ };
+ button.onclick=ev=>{
+  if(performance.now()-handled<800&&(ev.detail>0||ev.pointerType==='touch'||ev.pointerType==='pen'))return;
+  activate()
+ }
+}
+bindTap($('undo'),()=>{
+ if(draft){cancel();return}
+ if(!key||hold||!frame||out.length>=20)return;
+ if(sent.length)sent.pop();
+ out.push({id:ident(),action:'undo'});indicator();paint();schedule(0)
+});
+bindTap($('pencil'),()=>{penOnly=!penOnly;$('pencil').setAttribute('aria-pressed',String(penOnly))});
+for(let b of document.querySelectorAll('[data-tool]'))bindTap(b,()=>{
+ tool=b.dataset.tool;for(let x of document.querySelectorAll('[data-tool]'))x.setAttribute('aria-pressed',String(x===b))
+});
+for(let [hex,name] of [['#ffae68','橙'],['#92efd1','薄荷绿'],['#ff718a','玫红'],['#89b6ff','蓝'],['#ffffff','白']]){
+ const b=document.createElement('button');b.dataset.color=hex;b.style.setProperty('--swatch',hex);
+ b.setAttribute('aria-label',name);b.setAttribute('aria-pressed',String(color===hex));
+ bindTap(b,()=>{color=hex;for(let x of $('colors').children)x.setAttribute('aria-pressed',String(x===b))});
+ $('colors').append(b)
+}
+if(ticket){pair(ticket);ticket=''}else if(session())begin(session());
+</script>
+</body>
+</html>

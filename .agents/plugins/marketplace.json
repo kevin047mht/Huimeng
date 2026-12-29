@@ -1,0 +1,20 @@
+{
+  "name": "huimeng-plugins",
+  "interface": {
+    "displayName": "绘梦 · 视频审片"
+  },
+  "plugins": [
+    {
+      "name": "huimeng",
+      "source": {
+        "source": "local",
+        "path": "./huimeng"
+      },
+      "policy": {
+        "installation": "AVAILABLE",
+        "authentication": "ON_INSTALL"
+      },
+      "category": "Productivity"
+    }
+  ]
+}

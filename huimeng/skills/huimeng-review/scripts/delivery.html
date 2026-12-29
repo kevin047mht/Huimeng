@@ -1,0 +1,115 @@
+<style>
+body[data-look] header .badge{padding:0;border-radius:32%;background:none;color:transparent;box-shadow:0 1px 12px #e695bd27,0 0 0 1px #fff3;overflow:hidden}
+header .badge>svg{width:100%;height:100%;stroke:none}
+header .logo{letter-spacing:.055em}
+header .logo .vnum{color:#ffd99c;font-size:10px;letter-spacing:0}
+header .brandname{letter-spacing:.16em;font-weight:600;color:#e6e6ffba}
+body[data-look] #work #modes button:not(.on) svg{color:var(--hm-accent)}
+body[data-look] #work #rail #modes button.on{background:linear-gradient(112deg,color-mix(in srgb,var(--hm-accent) 25%,#11182ceb),#13192bab);color:color-mix(in srgb,var(--hm-accent) 66%,white);border:1px solid color-mix(in srgb,var(--hm-accent) 64%,transparent);box-shadow:inset 0 1px 0 #fff2}
+body[data-look] #work #modes button{transition:background-color .15s,border-color .16s,color .14s}
+body[data-look] #work #modes button:focus-visible{outline:2px solid #ffeaca;outline-offset:1px}
+body[data-look] #deliveryOpen{gap:5px;min-width:30px;flex-shrink:0}
+#deliveryOpen svg{color:#ffdaad}
+#deliveryOpen.hasNew:after{content:"";height:5px;width:5px;position:absolute;right:3px;top:2px;background:#ffbb8d;border-radius:50%}
+#deliveryOpen{position:relative}
+#deliveries,#deliveryNote{
+ color:#f5f7ff;border-radius:21px;border:1px solid #eff6ff3b;border-top-color:#ffffff57;
+ background:radial-gradient(ellipse at 0% 0%,#ffb49d17,transparent 46%),linear-gradient(118deg,#172235f7,#0d1628f7);
+ box-shadow:inset 0 1px #ffffff17,0 18px 54px #0006;box-sizing:border-box;overflow-wrap:anywhere;
+}
+#deliveries{padding:16px;width:min(620px,calc(100vw - 20px));max-height:88dvh;margin:auto}
+#deliveries[open]{display:flex;flex-direction:column;gap:12px;overflow:hidden}
+#deliveries::backdrop{background:#060c195c}
+#deliveries h2{font-size:18px;letter-spacing:.035em;flex:1;margin:0}
+#deliveries .drTop,#deliveryNote .drTop{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#deliveries .drTop strong{color:#ffe0ae}
+#drFolder,#drSummary,#drFiles .drText{font-family:'Framecut Maru','Segoe UI','Microsoft YaHei',sans-serif}
+#drFolder{font-size:12px;color:#d3dfef;line-height:1.6;user-select:text}
+#drFiles{overflow:auto;min-height:0;overscroll-behavior:contain;scrollbar-width:thin}
+#drFiles article{display:flex;align-items:center;gap:10px;padding:12px 0;border-top:1px solid #bacbff23;flex-wrap:wrap;min-width:0}
+#drFiles .drText{min-width:150px;flex:1}
+#drFiles .drText>div{font-size:13px;color:#fafbff;user-select:text;line-height:1.44}
+#drFiles small{display:block;margin-top:5px;color:#bfcede;font-size:12px;font-variant-numeric:tabular-nums}
+#drFiles .drKind{border:1px solid #fff2;border-radius:11px;font-weight:600;display:grid;place-items:center;min-width:43px;height:40px;font-size:11px;background:color-mix(in srgb,currentColor 10%,transparent)}
+#drFiles .drButtons{margin-left:auto;display:flex;gap:6px}
+#drFailure{color:#ffccae}
+#drFailure:empty{display:none}
+#deliveryNote{position:fixed;z-index:85;right:14px;bottom:14px;width:min(415px,calc(100vw - 28px));padding:13px 15px;max-height:65dvh;overflow:auto;border-radius:16px}
+#deliveryNote strong{flex:1;color:#aaffeb}
+#drSummary{font-size:12px;line-height:1.5;color:#e4eaff;margin:.4em 0 .7em;user-select:text}
+#drActions{display:flex;flex-wrap:wrap;gap:7px}
+#deliveryNote[hidden],#drActions:empty,.clearScene #deliveryNote{display:none}
+@media(min-width:590px){#drFiles article button{padding:5px 11px}}
+@media(max-width:780px){body header .brandname{display:none}}
+@media(max-width:560px){body header #save{display:none}body header #deliveryOpen{padding:4px 8px}}
+@media(max-width:460px){body header #deliveryOpen span{display:none}body header #deliveryOpen{padding:4px 6px}body header #vaultOpen svg{display:none}#deliveries{padding:13px}#drFiles .drText{min-width:calc(100% - 65px)}}
+@media(max-width:380px){body header{padding:8px 5px;gap:4px}body header #vaultOpen{font-size:12px;padding:4px}body header .vnum{display:none}body header .badge{width:24px;height:24px}body header .grow{min-width:0}}
+@media(max-width:345px){body header .badge{display:none}body header{gap:3px}body header #export{padding:4px 7px}}
+@media(prefers-reduced-motion:no-preference){body:not(.quietUi) #deliveryNote:not([hidden]),body:not(.quietUi) #deliveries[open]{animation:drOpen .19s ease-out both}}
+@keyframes drOpen{from{opacity:.2;transform:translateY(6px) scale(.99)}to{opacity:1;transform:none}}
+</style>
+<dialog id="deliveries" aria-labelledby="drHeading">
+ <div class="drTop"><h2 id="drHeading">导出记录</h2><button id="drReload">刷新</button><button id="drClose" autofocus>完成</button></div>
+ <div class="drTop"><strong>本对话 · 保存位置</strong><button id="drBrowse">打开文件夹</button></div>
+ <div id="drFolder"></div><div id="drFailure" role="alert"></div>
+ <div id="drFiles" tabindex="0" aria-label="按导出时间从新到旧排列"></div>
+</dialog>
+<div id="deliveryNote" role="status" hidden>
+ <div class="drTop"><strong id="drTitle"></strong><button id="drDismiss" aria-label="关闭导出通知">关闭</button></div>
+ <div id="drSummary"></div><div id="drActions"></div>
+</div>
+<script>
+(()=>{
+ const open=el('button');open.id='deliveryOpen';open.title='导出记录 · 查看保存位置';open.setAttribute('aria-label','导出记录');open.setAttribute('aria-haspopup','dialog');
+ open.innerHTML='<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 11a9 9 0 1 1 2.5 7M3 5v6h6M12 7v5l3.6 2"/></svg><span>导出记录</span>';
+ $('export').before(open);
+ const dlg=$('deliveries'),note=$('deliveryNote'),list=$('drFiles'),msg=$('drFailure');
+ let timer=0,seq=0;
+ const fileName=s=>String(s).split(/[\\/]/).pop();
+ const sizeText=n=>n<1048576?(n/1024).toFixed(1)+' KB':(n/1048576).toFixed(1)+' MB';
+ async function act(op,name){
+  try{
+   await api('delivery',{method:'POST',body:JSON.stringify({op,name})});msg.textContent=''
+  }catch(ex){if(dlg.open)msg.textContent=ex.message;else window.exportError(ex)}
+ }
+ const actions=name=>[btn('打开',()=>act('play',name)),btn('定位',()=>act('locate',name),'main')];
+ async function load(){
+  const n=++seq;msg.textContent='';list.textContent='读取中…';
+  try{
+   const data=await api('deliveries');if(n!==seq||!dlg.open)return;
+   $('drFolder').textContent=data.folder;
+   const frag=document.createDocumentFragment();
+   for(const item of data.items){
+    const ext=item.name.split('.').pop().toUpperCase(),a=el('article'),kind=el('span',ext,'drKind');
+    kind.style.color=/WAV|AAC|M4A|MP3|FLAC|MKA/.test(ext)?'#ffcfa7':/PNG|JPE?G/.test(ext)?'#f2b8ff':'#9af3df';
+    const description=el('div','','drText');
+    description.append(el('div',item.name),el('small',new Date(item.updated).toLocaleString('zh-CN',{hour12:false})+'  ·  '+sizeText(item.bytes)));
+    const tools=el('div','','drButtons');tools.append(...actions(item.name));
+    a.append(kind,description,tools);frag.append(a)
+   }
+   list.replaceChildren(frag);list.scrollTop=0;
+   if(!data.items.length)list.textContent='本对话还没有导出文件。完成后可在这里打开视频、图片和音频。'
+  }catch(ex){list.textContent='';msg.textContent=ex.message}
+ }
+ function display(){
+  open.classList.remove('hasNew');note.hidden=true;
+  if(!dlg.open)dlg.showModal();load()
+ }
+ open.onclick=display;
+ $('drClose').onclick=()=>dlg.close();$('drReload').onclick=load;$('drBrowse').onclick=()=>act('folder');
+ $('drDismiss').onclick=()=>note.hidden=true;
+ function report(title,summary,buttons){
+  clearTimeout(timer);$('drTitle').textContent=title;$('drSummary').textContent=summary;
+  $('drActions').replaceChildren(...buttons);note.hidden=false
+ }
+ window.exportProgress=()=>report('正在导出…','导出完成后可在标题栏「导出记录」找回。',[btn('查看位置',display)]);
+ window.exportError=x=>report('操作未完成',x.message||String(x),[btn('导出记录',display)]);
+ window.finishedFile=(title,file)=>{
+  info('');open.classList.add('hasNew');
+  report(title,'已保存到 '+file,[...actions(fileName(file)),btn('全部记录',display)]);
+  if(dlg.open){open.classList.remove('hasNew');load()}
+  timer=setTimeout(()=>{if(!note.matches(':hover,:focus-within'))note.hidden=true},18000)
+ };
+ if(location.hash==='#exports'){history.replaceState(null,'',location.pathname+location.search);display()}
+})();
+</script>

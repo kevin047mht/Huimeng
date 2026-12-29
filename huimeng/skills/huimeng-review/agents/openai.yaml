@@ -1,0 +1,6 @@
+interface:
+  display_name: "绘梦 · 对话审片"
+  short_description: "本地素材管理与台词检索换配，平板标注、抠图分轨、对轴和去字幕"
+  default_prompt: "用 $huimeng-review 打开绘梦，结合我的标记和语音审阅这段视频。"
+policy:
+  allow_implicit_invocation: true

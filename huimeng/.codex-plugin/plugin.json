@@ -1,0 +1,22 @@
+{
+  "name": "huimeng",
+  "version": "10.0.0",
+  "description": "把想改的地方，直接画给 AI 看。选一帧、圈出主体、说出你的想法，让 Codex 对照画面和笔迹继续剪辑。",
+  "author": {
+    "name": "Huimeng"
+  },
+  "skills": "./skills/",
+  "interface": {
+    "displayName": "绘梦",
+    "shortDescription": "边看片边指给 AI 看，圈出主体、标记时间，再用对话改到满意。",
+    "longDescription": "你在画面上指点、画线和选段，Codex 根据对话读回对应视频帧、时间和笔迹，再处理剪辑、声音或效果。可选配局域网平板画板、三轨分离和透明主体跟踪。",
+    "developerName": "Huimeng",
+    "category": "Productivity",
+    "brandColor": "#8170C4",
+    "defaultPrompt": [
+      "打开绘梦，载入这条视频",
+      "看我刚才指的这里",
+      "把我圈选的主体从选段中抠出来"
+    ]
+  }
+}

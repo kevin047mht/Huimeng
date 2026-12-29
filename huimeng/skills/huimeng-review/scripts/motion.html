@@ -1,0 +1,173 @@
+<style>
+/* Keep the original buttons, grid geometry, focus outlines and native hit areas. */
+#work #modes button{position:relative;--hm-accent:#ffc99f}
+#work #modes #audiomode{--hm-accent:#98f0db}
+#work #modes #maskmode{--hm-accent:#ceb8ff}
+#work #modes #fxmode{--hm-accent:#ffb4d7}
+#work #modes #alignmode{--hm-accent:#ace7f5}
+#work #modes #submode{--hm-accent:#ffddaa}
+#work #modes button.on svg{color:var(--hm-accent)}
+#work #modes .hm-cue{
+ position:absolute;pointer-events:none;user-select:none;bottom:2px;left:calc(50% - 12px);
+ width:24px;height:2px;border-radius:3px;z-index:1;
+ background:linear-gradient(95deg,#ffbf96,var(--hm-accent) 37%,#ffbbee 64%,#9bf9de);
+ box-shadow:0 0 6px color-mix(in srgb,var(--hm-accent) 55%,transparent)
+}
+#work #modes button:not(.on) .hm-cue{display:none}
+
+/* Only the rim can receive the light. Never put a screen-size filter above the video. */
+.hm-shore,.hm-shore *{pointer-events:none;user-select:none}
+.hm-shore{display:none}
+@supports (mask-composite:exclude){
+ @media (prefers-reduced-motion:no-preference) and (forced-colors:none){
+  body:not(.quietUi,.still,.clearScene) .hm-shore{
+   display:block;box-sizing:border-box;position:absolute;inset:-1px;
+   border-radius:inherit;overflow:clip;padding:2px;contain:paint;z-index:2;
+   mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);
+   mask-composite:exclude
+  }
+ }
+}
+.hm-shore>i{
+ position:absolute;left:-140px;top:-140px;width:280px;height:280px;
+ background:radial-gradient(circle,
+  #fff6ce 0%,#ffc794ed 12%,#ffeac4eb 18%,#ffd8d995 23%,#e3caffcc 32%,
+  #f9e4ffed 34%,#cab3ff66 38%,#8cebd94d 48%,#b1ffee9e 51%,#8cead742 56%,transparent 70%)
+}
+@media(forced-colors:active){
+ #work #modes .hm-cue{background:Highlight;box-shadow:none}
+}
+/* Narrow moving reflections along the outer glass, clipped separately from the video. */
+#work>.hm-reflection{position:absolute;inset:-1px;z-index:3;pointer-events:none;border-radius:inherit;overflow:clip;contain:paint}
+.hm-reflection>i{position:absolute;top:0;left:0;width:306px;height:5px;transform-origin:0 0;opacity:0;
+ background:radial-gradient(ellipse 50% 65% at 50% 16%,#fff 0%,#ffdfa8ee 21%,#ffbbdcab 44%,#acf9ff86 66%,transparent 100%);
+ transition:opacity .14s ease-out}
+.hm-reflection>i:after{content:'';position:absolute;inset:0;background:radial-gradient(ellipse 46% 34% at 47% 76%,#ffedefbd 0%,#d4feff57 50%,transparent 93%)}
+@media(prefers-reduced-motion:reduce),(forced-colors:active){.hm-reflection{display:none}}
+:is(.quietUi,.still,.clearScene) .hm-reflection{display:none}
+
+</style>
+<script>
+(()=>{
+ const modes=document.getElementById('modes'),studio=document.getElementById('studio');
+ const body=document.body,reduce=matchMedia('(prefers-reduced-motion: reduce)');
+ if(!modes||!studio)return;
+ const media=new Set([...document.querySelectorAll('video,audio')].filter(el=>!el.paused));
+ function playing(){
+  for(const el of media)if(!el.isConnected||el.paused||el.ended)media.delete(el);
+  return media.size!==0
+ }
+ function allowed(){
+  return !reduce.matches&&!document.hidden&&!body.classList.contains('still')&&
+   !body.classList.contains('quietUi')&&!body.classList.contains('clearScene')&&
+   !playing()&&!document.querySelector('dialog[open]');
+ }
+ const ornament=name=>{
+  const node=document.createElement('span');
+  node.className=name;
+  node.setAttribute('aria-hidden','true');
+  return node
+ };
+ const cue=ornament('hm-cue');
+ const running=new Set();
+ function stopTransitions(){
+  for(const animation of running)animation.cancel();
+  running.clear()
+ }
+ function animate(node,frames,duration){
+  if(!node?.animate)return;
+  const animation=node.animate(frames,{duration,easing:'cubic-bezier(.2,.72,.22,1)'});
+  running.add(animation);
+  animation.onfinish=animation.oncancel=()=>running.delete(animation)
+ }
+ let active=null;
+ function selectMode(){
+  const next=modes.querySelector('button.on');
+  if(!next||next===active)return;
+  const prev=active;
+  stopTransitions();
+  next.append(cue);
+  active=next;
+  if(!prev||!allowed())return;
+  // Read both centres after the new pane has been laid out, including in two-row mode.
+  const a=prev.getBoundingClientRect(),b=next.getBoundingClientRect();
+  if(!a.width||!b.width)return;
+  const dx=a.left-b.left+(a.width-b.width)/2,dy=a.bottom-b.bottom;
+  const pane=studio.querySelector('.pane:not([hidden])');
+  if(Math.abs(dy)<3){
+   animate(cue,[
+    {transform:'translateX('+dx+'px) scaleX(.75)',opacity:.56},
+    {transform:'translateX('+(dx*.34)+'px) scaleX(1.45)',offset:.48},
+    {transform:'none',opacity:1}
+   ],240);
+  }else{
+   // Do not sweep the cue over the second row of labels.
+   animate(cue,[{transform:'scaleX(.12)',opacity:.28},{transform:'scaleX(1.18)',offset:.74},{transform:'none',opacity:1}],200)
+  }
+  animate(pane,[{opacity:.48,transform:'translateY(-4px)'},{opacity:1,transform:'none'}],175)
+ }
+ selectMode();
+ const observer=new MutationObserver(selectMode);
+ for(const b of modes.querySelectorAll('button'))observer.observe(b,{attributes:true,attributeFilter:['class']});
+
+ // One reusable, clipped light sprite. Read geometry and commit at most once per frame.
+ const edge=ornament('hm-shore'),light=document.createElement('i');
+ edge.append(light);
+ let host=null,frame=0,x=0,y=0;
+ const work=document.getElementById('work'),rim=ornament('hm-reflection'),gleam=document.createElement('i');
+ rim.append(gleam);work.append(rim);
+ function rimAt(r){
+  const u=x-r.left,v=y-r.top,dist=[v,r.width-u,r.height-v,u];
+  const near=Math.min(...dist);
+  if(near>175||near<0){gleam.style.opacity='0';return}
+  const side=dist.indexOf(near),left=[u-153,r.width,u+153,0][side],top=[0,v-153,r.height,v+153][side];
+  gleam.style.transform='translate3d('+Math.round(left)+'px,'+Math.round(top)+'px,0) rotate('+(90*side)+'deg)';
+  gleam.style.opacity=String(.98-.83*near/175)
+ }
+ work.addEventListener('pointermove',ev=>{
+  if(ev.buttons||ev.pointerType!=='mouse'||reduce.matches||playing()||body.classList.contains('quietUi'))return;
+  if(ev.target.closest('canvas,video,audio')){clearLight();return}
+  if(!ev.target.closest('#bar,#studio,#deck,#rail aside'))host=work;
+  x=ev.clientX;y=ev.clientY;
+  if(!frame)frame=requestAnimationFrame(draw)
+ },{passive:true});
+ work.addEventListener('pointerleave',clearLight,{passive:true});
+ function clearLight(){
+  if(frame)cancelAnimationFrame(frame);
+  frame=0;host=null;gleam.style.opacity='0';
+  if(edge.parentNode)edge.remove()
+ }
+ function stopAll(){clearLight();stopTransitions()}
+ function draw(){
+  frame=0;
+  if(!host||!allowed()){clearLight();return}
+  const r=host.getBoundingClientRect();
+  if(host!==document.querySelector('#blank>div'))rimAt(host===work?r:work.getBoundingClientRect());
+  if(host===work){if(edge.parentNode)edge.remove();return}
+  const left=Math.round(x-r.left),top=Math.round(y-r.top);
+  if(Math.min(left,top,r.width-left,r.height-top)>139){
+   if(edge.parentNode)edge.remove();
+   return
+  }
+  light.style.transform='translate3d('+left+'px,'+top+'px,0)';
+  if(edge.parentNode!==host)host.append(edge)
+ }
+ for(const panel of document.querySelectorAll('#bar,#studio,#deck,#rail aside,#blank>div')){
+  panel.addEventListener('pointermove',ev=>{
+   if(ev.buttons||ev.pointerType!=='mouse'||reduce.matches||playing())return;
+   if(ev.target.closest('canvas,video,audio')||body.classList.contains('quietUi')){clearLight();return}
+   host=panel;x=ev.clientX;y=ev.clientY;
+   if(!frame)frame=requestAnimationFrame(draw)
+  },{passive:true});
+  panel.addEventListener('pointerleave',()=>{if(host===panel)clearLight()},{passive:true})
+ }
+ for(const type of ['pointerdown','pointercancel','blur','resize','scroll']){
+  window.addEventListener(type,type==='scroll'?clearLight:stopAll,{capture:true,passive:true})
+ }
+ document.addEventListener('play',ev=>{if(ev.target instanceof HTMLMediaElement){media.add(ev.target);stopAll()}},true);
+ for(const type of ['pause','ended','emptied','error'])document.addEventListener(type,ev=>media.delete(ev.target),true);
+ document.addEventListener('visibilitychange',stopAll);
+ window.addEventListener('framecut-look',stopAll);
+ reduce.addEventListener('change',stopAll)
+})();
+</script>

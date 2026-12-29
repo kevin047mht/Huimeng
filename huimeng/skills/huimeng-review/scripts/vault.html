@@ -1,0 +1,214 @@
+<style>
+#vault{--v-ink:#edf5f3;--v-sub:#a1b2b2;--v-line:#ffffff16;--v-ac:#8de6c4;color:var(--v-ink);background:linear-gradient(145deg,#202b2d,#131718 50%);border:1px solid #ffffff24;border-radius:19px;width:min(1000px,calc(100vw - 16px));height:min(800px,calc(100dvh - 24px));max-width:none;max-height:none;padding:0;margin:auto;box-shadow:0 24px 80px #000a;overflow:hidden;box-sizing:border-box;font:13px/1.5 system-ui,"Microsoft YaHei",sans-serif;container-type:inline-size}
+#vault[open]{display:flex;flex-direction:column}
+#vault::backdrop{background:#040708a8;backdrop-filter:blur(7px)}
+#vault [hidden]{display:none!important}
+#vault .vh-row{display:flex;align-items:center;gap:6px;padding:12px 14px;flex-wrap:wrap}
+#vault .vh-row strong{font-size:17px;letter-spacing:.02em;margin-right:auto}
+#vault :is(.vh-row,.vh-detail,.vh-grid) button,#vault .vh-filter{margin:0;box-sizing:border-box;display:inline-flex;justify-content:center;align-items:center;height:32px;width:auto;min-width:0;gap:4px;border:1px solid var(--v-line);border-radius:9px;color:var(--v-ink);background:#ffffff08;padding:0 10px;font:inherit;cursor:pointer;white-space:nowrap;box-shadow:none}
+#vault .vh-icon{width:15px;height:15px;fill:none;stroke:currentColor;stroke-width:1.7;stroke-linecap:round;stroke-linejoin:round}
+#vault button:disabled{opacity:.5;cursor:wait}
+#vault :is(.vh-row,.vh-detail,.vh-grid) button:not(:disabled):hover{background:#ffffff16}
+#vault :is(.vh-row,.vh-detail) button.vh-main{background:var(--v-ac);color:#0b2b23;font-weight:650}
+#vault :is(.vh-row,.vh-detail) button.vh-main:hover{background:#a6f0d4}
+#vault :is(.vh-row,.vh-detail) input,#vault .vh-row select{min-width:0;border:1px solid var(--v-line);border-radius:9px;color:var(--v-ink);background:#0c121588;padding:0 9px;height:34px;box-sizing:border-box;font:inherit}
+#vault .vh-row input,#vault .vh-detail input{flex:1;width:100px}
+#vault .vh-row select{width:auto;max-width:104px;background:#20292b}
+#vault .vh-row.vh-filters{padding-top:0;border-bottom:1px solid var(--v-line)}
+#vault .vh-types{display:flex;gap:3px;align-items:center;flex-wrap:wrap;width:100%;margin-top:3px}
+#vault .vh-types .vh-filter{color:var(--v-sub);padding:0 7px;font-size:12px;background:transparent;border:none;height:28px}
+#vault .vh-types .vh-filter[aria-pressed=true]{color:var(--v-ac);background:#8de6c418}
+#vault .vh-body{display:flex;flex:1;min-height:0;position:relative}
+#vault .vh-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(139px,100%),1fr));grid-auto-rows:max-content;gap:10px;flex:1;align-content:start;padding:14px;overflow:auto;min-width:0;scrollbar-width:thin}
+#vault .vh-card{background:#ffffff05;border:1px solid var(--v-line);border-radius:12px;padding:0;position:relative;overflow:hidden;min-width:0}
+#vault .vh-card.vh-active{border-color:var(--v-ac);background:#85deb50d}
+#vault .vh-card button.vh-preview{display:block;background:none;height:auto;text-align:left;width:100%;padding:0 0 9px;border:none;overflow:hidden}
+#vault .vh-art{aspect-ratio:16/9;display:grid;place-items:center;background:radial-gradient(ellipse at 65% 20%,#27403e,#101719);color:var(--v-ac);position:relative;overflow:hidden}
+#vault .vh-art img{position:absolute;inset:0;width:100%;height:100%;object-fit:contain;background:#0a0d0f;max-height:none}
+#vault .vh-art svg{width:37%;height:42%}
+#vault .vh-badge{position:absolute;bottom:5px;left:6px;padding:1px 6px;border-radius:5px;background:#0d1215cf;font-size:11px;color:var(--v-ink)}
+#vault .vh-card :is(b,small){display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:0 8px;line-height:1.5}
+#vault .vh-card b{font-weight:500;margin:7px 0 2px}
+#vault .vh-card small,#vault .vh-meta{color:var(--v-sub);font-size:11px}
+#vault .vh-card button.vh-star{position:absolute;top:6px;right:6px;width:28px;height:28px;min-height:28px;background:#0c1114bf;backdrop-filter:blur(6px);padding:0;border-radius:20px}
+#vault .vh-card button.vh-star[aria-pressed=true] svg{fill:#ffd883;color:#ffd883}
+#vault .vh-detail{box-sizing:border-box;width:40%;min-width:260px;max-width:380px;border-left:1px solid var(--v-line);background:#171e20;overflow:auto;padding:14px}
+#vault .vh-detail .vh-row{padding:0;margin-bottom:13px}
+#vault .vh-detail h3{font:600 14px/1.55 system-ui;margin:12px 0 2px;overflow-wrap:anywhere}
+#vault .vh-detail :is(video,img,audio){display:block;width:100%;height:auto;position:static;max-height:37vh;object-fit:contain;background:#0b1012;border-radius:9px}
+#vault .vh-detail audio{height:44px}
+#vault .vh-detail .vh-meta{margin:0 0 16px}
+#vault .vh-detail .vh-gap{margin-right:auto}
+#vault .vh-footer{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:10px 14px;font-size:12px;color:var(--v-sub);border-top:1px solid var(--v-line)}
+#vault .vh-footer span:first-child{overflow-wrap:anywhere;max-height:60px;overflow:auto}
+#vault .vh-footer span:last-child{white-space:nowrap}
+#vault .vh-empty{grid-column:1/-1;text-align:center;line-height:2;padding:38px 0;color:var(--v-sub)}
+#vault :focus-visible{outline:2px solid var(--v-ac);outline-offset:-2px}
+#vault.vh-over{outline:2px dashed var(--v-ac);outline-offset:-6px}
+@container(max-width:580px){
+ #vault .vh-detail{position:absolute;inset:0;border:none;width:100%;max-width:none;min-width:0}
+ #vault .vh-grid{gap:8px;padding:10px;grid-template-columns:repeat(2,minmax(0,1fr))}
+ #vault .vh-row{padding:10px}
+ #vault .vh-types{gap:0}
+ #vault .vh-types .vh-filter{padding:0 6px}
+}
+</style>
+<dialog id="vault" aria-labelledby="vh-title">
+  <div class="vh-row"><strong id="vh-title">素材库</strong>
+    <input id="vh-files" type="file" multiple hidden accept=".mp4,.mov,.mkv,.webm,.avi,.m4v,.flv,.ts,.mpeg,.mpg,.jpg,.jpeg,.png,.gif,.webp,.bmp,.avif,.mp3,.m4a,.wav,.flac,.ogg,.aac,.opus">
+    <button id="vh-add" class="vh-main" title="添加本地副本，可多选">＋ 添加素材</button>
+    <button id="vh-reload" title="刷新素材库" aria-label="刷新素材库"></button>
+    <button id="vh-close" title="关闭" aria-label="关闭素材库"></button>
+  </div>
+  <div id="vaultExtra"></div>
+  <div class="vh-row vh-filters">
+    <input type="search" id="vh-search" placeholder="搜索名称、标签" aria-label="搜索素材">
+    <select id="vh-source" aria-label="来源"><option value="">全部来源</option></select>
+    <div class="vh-types" id="vh-types"></div>
+  </div>
+  <div class="vh-body">
+    <div class="vh-grid" id="vh-grid"></div>
+    <div class="vh-detail" hidden id="vh-detail">
+      <div class="vh-row"><button id="vh-back" class="vh-gap">‹ 返回</button><button id="vh-edit" class="vh-main">打开剪辑</button></div>
+      <div id="vh-player"></div>
+      <h3 id="vh-name"></h3><p class="vh-meta" id="vh-meta"></p>
+      <div class="vh-row"><input id="vh-tags" placeholder="添加标签，空格分隔" aria-label="素材标签" maxlength="120"><button id="vh-save">保存</button></div>
+      <div class="vh-row"><button id="vh-fav"></button><button id="vh-hide"></button></div>
+      <p class="vh-meta">移出只会隐藏素材，可在「已移出」里恢复。原文件始终保留。</p>
+    </div>
+  </div>
+  <div class="vh-footer"><span role="status" id="vh-status"></span><span id="vh-count"></span></div>
+</dialog>
+<script>
+(()=>{
+ const $=id=>document.getElementById('vh-'+id), dlg=document.getElementById('vault');
+ const el=(type,cls,txt)=>{let n=document.createElement(type);n.className=cls||'';if(txt)n.textContent=txt;return n};
+ const icon=path=>'<svg class="vh-icon" aria-hidden="true" viewBox="0 0 24 24"><path d="'+path+'"/></svg>';
+ $('close').innerHTML=icon('M6 6l12 12M18 6L6 18');
+ $('reload').innerHTML=icon('M20 10a8 8 0 1 0 0 5M20 4v6h-6');
+ const star=icon('M12 2l3 6.4 7 1-5 5 .95 7L12 18l-6 3.4 1-7-5-5 7-1Z');
+ const wave=icon('M2 11v2m4-6v10m4-14v18m4-14v10m4-7v4m4-3v2');
+ const bytes=n=>n<1048576?Math.ceil(n/1024)+' KB':n<1073741824?(n/1048576).toFixed(1)+' MB':(n/1073741824).toFixed(2)+' GB';
+ const msg=text=>$('status').textContent=text;
+ const send=(cmd,data)=>api('vault-'+cmd,{method:'POST',body:JSON.stringify(data)});
+ const fail=err=>msg(err.message||'操作失败，请刷新后再试');
+ let items=[],kind='全部',selected=null,busy=false,version=0;
+ function back(){selected=null;$('player').replaceChildren();$('detail').hidden=true;render()}
+ function controls(a){
+  $('fav').textContent=a.star?'取消收藏':'收藏';
+  $('hide').textContent=a.hidden?'恢复素材':'移出素材库';
+  $('edit').hidden=a.kind!=='视频'||a.hidden;
+ }
+ function view(a){
+  selected=a;
+  $('detail').hidden=false;$('detail').scrollTop=0;
+  $('name').textContent=a.name;$('meta').textContent=[a.source,a.kind,bytes(a.size),new Date(a.modified).toLocaleDateString()].join(' · ');
+  $('tags').value=a.tags;controls(a);
+  $('player').replaceChildren();
+  if(!a.hidden){
+   let p=el({'视频':'video','图片':'img','音频':'audio'}[a.kind]);
+   p.controls=true;p.preload='metadata';p.playsInline=true;
+   p.onerror=()=>{if(p.isConnected)msg('当前格式无法直接预览'+(a.kind==='视频'?'，可尝试打开剪辑':''))};
+   if(a.kind==='视频')p.poster='vault-thumb?id='+a.id;
+   p.src='vault-media?id='+a.id;$('player').append(p);
+  }
+  render();
+ }
+ async function change(a,delta){
+  try{
+   await send('edit',{id:a.id,...delta});
+   let live=items.find(x=>x.id===a.id);
+   if(!live)return;
+   Object.assign(live,delta);msg('hidden'in delta?(delta.hidden?'已移出，原文件保留':'已恢复'):'已保存');
+   if(selected?.id===a.id){
+    selected=live;
+    if('hidden'in delta){back();return}
+    controls(live);
+   }
+   render()
+  }catch(e){fail(e)}
+ }
+ function render(){
+  for(let b of $('types').children)b.setAttribute('aria-pressed',String(b.textContent===kind));
+  const terms=$('search').value.toLowerCase().trim().split(/\s+/),src=$('source').value;
+  const rows=items.filter(a=>(!src||src===a.source)&&
+    (kind==='已移出'?a.hidden:!a.hidden&&(kind==='全部'||kind===a.kind||(kind==='收藏'&&a.star)))&&
+    terms.every(t=>(a.name+' '+a.tags).toLowerCase().includes(t)));
+  $('count').textContent=rows.length+' 项';
+  const frag=document.createDocumentFragment();
+  if(!rows.length)frag.append(el('div','vh-empty',items.length?'这里还没有匹配的素材':'拖入视频、图片或音频，也可以多选添加'));
+  for(const a of rows){
+   const box=el('div','vh-card'+(selected?.id===a.id?' vh-active':'')),btn=el('button','vh-preview'),art=el('div','vh-art');
+   btn.title=a.name;btn.onclick=()=>view(a);
+   if(a.kind==='音频')art.innerHTML=wave;
+   else if(!a.hidden){
+    let img=el('img');img.loading='lazy';img.alt='';img.onerror=()=>img.remove();img.src='vault-thumb?id='+a.id;art.append(img)
+   }
+   art.append(el('span','vh-badge',a.kind));
+   btn.append(art,el('b','',a.name),el('small','',a.source+' · '+bytes(a.size)+(a.tags?' · '+a.tags:'')));
+   const fav=el('button','vh-star');fav.innerHTML=star;fav.title=a.star?'取消收藏':'收藏';fav.setAttribute('aria-label',fav.title+' '+a.name);fav.setAttribute('aria-pressed',String(a.star));fav.onclick=()=>change(a,{star:!a.star});
+   box.append(btn,fav);frag.append(box)
+  }
+  $('grid').replaceChildren(frag)
+ }
+ async function refresh(){
+  let n=++version;
+  try{
+   const data=await api('vault-list');if(n!==version)return;
+   items=data.items;
+   const prev=$('source').value,options=[...new Set(items.map(a=>a.source))];
+   $('source').replaceChildren(new Option('全部来源',''),...options.map(s=>new Option(s,s)));
+   if(options.includes(prev))$('source').value=prev;
+   if(selected){
+    const fresh=items.find(x=>x.id===selected.id);
+    if(!fresh||fresh.modified!==selected.modified||fresh.hidden!==selected.hidden)back();
+    else {selected=fresh;controls(fresh)}
+   }
+   render()
+  }catch(e){fail(e)}
+ }
+ async function add(files){
+  if(busy||!files.length)return;
+  busy=true;$('add').disabled=true;let ok=0,errors=[];
+  try{
+   for(const [i,file] of files.entries()){
+    msg('正在加入 '+(i+1)+' / '+files.length+' · '+file.name);
+    try{await api('vault-add?name='+encodeURIComponent(file.name),{method:'POST',body:file});ok++}
+    catch(e){errors.push(file.name+' '+e.message)}
+   }
+   if(ok){kind='全部';$('search').value='';$('source').value='';back();$('grid').scrollTop=0}
+   msg('已加入 '+ok+' 项'+(errors.length?'，失败 '+errors.length+' 项 · '+errors.join(' / '):'，相同文件自动合并'));
+   await refresh()
+  }finally{busy=false;$('add').disabled=false}
+ }
+ for(let k of ['全部','视频','图片','音频','收藏','已移出']){
+  const b=el('button','vh-filter',k);b.onclick=()=>{kind=k;back();$('grid').scrollTop=0};$('types').append(b)
+ }
+ $('files').onchange=e=>{let arr=Array.from(e.target.files);e.target.value='';add(arr)};
+ $('add').onclick=()=>$('files').click();
+ for(let type of ['dragenter','dragover','dragleave','drop'])dlg.addEventListener(type,e=>{
+  e.preventDefault();e.stopPropagation();
+  dlg.classList.toggle('vh-over',type==='dragenter'||type==='dragover');
+  if(type==='drop')add(Array.from(e.dataTransfer.files))
+ });
+ $('search').oninput=$('source').onchange=()=>{back();$('grid').scrollTop=0};
+ $('reload').onclick=refresh;$('close').onclick=()=>dlg.close();$('back').onclick=back;
+ $('save').onclick=()=>change(selected,{tags:$('tags').value.trim()});
+ $('tags').onkeydown=e=>{if(e.key==='Enter'&&!e.isComposing)$('save').click()};
+ $('fav').onclick=()=>change(selected,{star:!selected.star});
+ $('hide').onclick=()=>change(selected,{hidden:!selected.hidden});
+ $('edit').onclick=async()=>{
+  $('edit').disabled=true;
+  try{await window.openAsset(selected.id)}catch(e){fail(e)}finally{$('edit').disabled=false}
+ };
+ dlg.oncancel=e=>{if(selected){e.preventDefault();back()}};
+ dlg.onclose=()=>{back();$('grid').replaceChildren()};
+ window.refreshVault=refresh;
+ window.showVault=()=>{
+  if(!dlg.open){document.querySelectorAll('video,audio').forEach(media=>media.pause());dlg.showModal()}
+  if(!busy)msg('本地添加会保存副本，工程与导出自动收录');
+  return refresh()
+ };
+ document.getElementById('vaultOpen').onclick=window.showVault;
+})();
+</script>

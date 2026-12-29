@@ -1,0 +1,126 @@
+<style>
+/* Keep real selects and their browser-managed top-layer popups, including inside dialogs. */
+@supports (appearance:base-select) and selector(::picker(select)){
+ body :is(#work,#vault,#looks) select:not([multiple],[size]),body select:not([multiple],[size])::picker(select){appearance:base-select}
+ body :is(#work,#vault,#looks) select:not([multiple],[size]){
+  color:#f4f9ff;min-width:0;gap:6px;text-overflow:ellipsis;justify-content:space-between;
+  border:1px solid #d8edff30;border-top-color:#fff4;
+  background:linear-gradient(125deg,#f7ffff19,#e8f6ff06 60%,#def2ff10),#0b112448;
+  box-shadow:inset 0 1px 1px #ffffff0e,0 2px 7px #08162b14;
+  transition:border-color .17s,box-shadow .17s,background-color .17s
+ }
+ body :is(#work,#vault,#looks) select:not([multiple],[size]):is(:open,:hover,:focus-visible){
+  border-color:color-mix(in srgb,var(--glow) 52%,transparent);
+  background-color:#e8f9ff13;box-shadow:inset 0 2px 4px #fff1,0 0 0 2px #b2f2ff10
+ }
+ body :is(#work,#vault,#looks) select::picker-icon{
+  content:'';width:6px;height:6px;flex:none;align-self:center;margin:0 3px 3px 1px;
+  border:solid var(--glow,#caf9f5);border-width:0 1.5px 1.5px 0;
+  transform:rotate(45deg);transition:transform .2s,margin .2s
+ }
+ body :is(#work,#vault,#looks) select:open::picker-icon{transform:rotate(225deg);margin-block:3px 0}
+ #work #transport #speed{padding:3px 6px;min-width:58px;font-variant-numeric:tabular-nums}
+ #work #bar #tools #more{padding:4px 6px;gap:3px;max-width:86px}
+ #work #bar #tools #more:has(option[value=lasso]:checked){min-width:79px}
+ #work select>button.hmCaption{display:block;width:100%;min-width:0;flex:1 1 auto;min-height:0;padding:0;border:0;box-shadow:none;white-space:nowrap;overflow:hidden;text-align:left;background:transparent;pointer-events:none}
+ #work select>button.hmCaption selectedcontent{display:block;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+ #work #bar #tools #more.on{color:var(--glow);border-color:color-mix(in srgb,var(--glow) 52%,transparent)}
+ body select:not([multiple],[size])::picker(select){
+  box-sizing:border-box;inline-size:max-content;min-inline-size:min(100vi - 20px,max(152px,anchor-size(width)));
+  max-inline-size:min(420px,100vi - 20px);max-block-size:min(310px,48dvh);margin-block:5px;
+  padding:5px;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  border-radius:17px;border:1px solid #e9f9ff40;border-top-color:#fff9;border-left-color:#ffffff60;
+  color:#f2f7ff;background:linear-gradient(135deg,#ffffff24,transparent 29%,#c9efff07 76%,#ebffff18),
+   color-mix(in srgb,var(--ink,#0e162dcc) 58%,#09111ffc);
+  backdrop-filter:blur(23px) saturate(165%);
+  box-shadow:0 18px 44px #0006,0 3px 12px #0002,inset 0 1px 1px #ffffff23,inset 0 -1px 2px #deffff20;
+  scrollbar-width:thin;scrollbar-color:#d2e8ff4d transparent;
+  animation:hmMenuIn .15s cubic-bezier(.17,.75,.35,1)
+ }
+ body select:not([multiple],[size]) option{
+  display:flex;align-items:center;gap:9px;min-height:34px;line-height:1.4;
+  padding:7px 10px;white-space:normal;overflow-wrap:anywhere;cursor:pointer;
+  color:#eaf2ff;background:transparent;border-radius:11px;border:1px solid transparent;
+  text-align:start;font-size:13px;font-weight:400;transition:background-color .12s,color .12s
+ }
+ body select:not([multiple],[size]) option::before{
+  content:'';width:17px;height:17px;flex:none;background:currentColor;
+  mask:var(--hm-glyph) center/contain no-repeat;opacity:.9
+ }
+ body select:not([multiple],[size]) option::checkmark{
+  order:2;margin-inline-start:auto;content:'';width:12px;height:7px;flex:none;
+  transform:translateY(-2px) rotate(-45deg);border:solid currentColor;border-width:0 0 1.8px 1.8px
+ }
+ body select:not([multiple],[size]) option:checked{
+  color:var(--glow,#a8f7e8);background:color-mix(in srgb,currentColor 13%,transparent);
+  border-color:color-mix(in srgb,currentColor 17%,transparent)
+ }
+ body select:not([multiple],[size]) option:is(:hover,:focus-visible):not(:disabled){
+  background-color:#e6f6ff24;border-color:#f4fcff30;color:#fff
+ }
+ body select:not([multiple],[size]) option:focus-visible{outline:1px solid var(--glow);outline-offset:-2px}
+ body select:not([multiple],[size]) option:disabled{opacity:.46;cursor:default}
+ @keyframes hmMenuIn{from{opacity:0;transform:scale(.974)}to{opacity:1;transform:none}}
+ body.quietUi select::picker(select){animation:none}
+ @media(prefers-reduced-motion:reduce){
+  body select:not([multiple],[size])::picker(select){animation:none}
+  body :is(#work,#vault,#looks) select::picker-icon,body select:not([multiple],[size]) option{transition:none}
+ }
+ @media(max-width:430px){
+  #work #bar #tools #more{padding:3px 5px;font-size:11px;gap:2px}
+  #work #bar #tools #more:has(option[value=lasso]:checked){min-width:71px}
+  #work #transport #speed{padding:3px 4px;min-width:55px;gap:4px}
+ }
+}
+</style>
+<script>
+(()=>{
+ if(!CSS.supports('appearance','base-select')||!CSS.supports('selector(::picker(select))'))return;
+ const shapes={
+  ellipse:'M22 12a10 6.5 0 1 1-20 0 10 6.5 0 0 1 20 0Z',
+  circle:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0Z',
+  square:'M4 4h16v16H4z',
+  lasso:'M7 17C-2 11 4 4 12 4c14 0 12 14 0 14M6 18a3 2 0 1 0 6 0 3 2 0 1 0-6 0m5 1q2 1 1 3',
+  include:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM7.5 12h9M12 7.5v9',
+  exclude:'M21 12a9 9 0 1 1-18 0 9 9 0 0 1 18 0ZM7.5 12h9'
+ };
+ const symbols={
+  'select':'M4 6h16M4 12h16M4 18h10',
+  '#more':'M3 3h11v11H3zM14 9a6 6 0 1 1-5 5',
+  '#padIP':'M2 8q10-9 20 0M5 12q7-6 14 0M8 16q4-4 8 0M12 20h.01',
+  '#joinVideo':'M3 5h13v14H3zM16 10l5-3v10l-5-3z',
+  '#joinSpan':'M7 4H4v16h3M17 4h3v16h-3M8 12h8M12 9v6',
+  '#speechProject':'M3 11v2M7 7v10M11 3v18M15 8v8M19 6v12M22 11v2',
+  '#vh-source':'M2 6h7l2 2h11v12H2zM2 11h20',
+  '#fxfamily':'M12 3l10 5-10 5L2 8zM2 12l10 5 10-5M2 16l10 5 10-5',
+  '#fxkind':'M10 4l2 6 6 2-6 2-2 6-2-6-6-2 6-2zM18 2v6M15 5h6M19 16v5M16.5 18.5h5',
+  '#fxstyle':'M4 17L17 4l3 3L7 20H4zM14 7l3 3M7 3v6M4 6h6'
+ };
+ for(const [key,path] of Object.entries(shapes))symbols['#more option[value="'+key+'"]']=path;
+ ['6 15','8 10','12 8','16 10','18 15'].forEach((point,i)=>{
+  symbols['#speed option:nth-child('+(i+1)+')']='M3 18a10 10 0 1 1 18 0M12 16L'+point+'M11 17a1 1 0 1 0 2 0 1 1 0 1 0-2 0'
+ });
+ // All symbols are local, fixed paths. Option labels and values are never rewritten.
+ const sheet=document.createElement('style');
+ sheet.textContent=Object.entries(symbols).map(([selector,path])=>{
+  const svg='<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24"><path d="'+path+'" fill="none" stroke="black" stroke-linecap="round" stroke-linejoin="round" stroke-width="1.7"/></svg>';
+  return selector+'{--hm-glyph:url("data:image/svg+xml,'+encodeURIComponent(svg)+'")}';
+ }).join('\n');
+ document.head.append(sheet);
+ // Only long, dynamically replaced captions need a constrained selectedcontent box.
+ if('HTMLSelectedContentElement' in window){
+  for(const field of document.querySelectorAll('#joinVideo,#joinSpan,#speechProject,#padIP')){
+   const label=document.createElement('button');
+   label.type='button';label.className='hmCaption';
+   label.append(document.createElement('selectedcontent'));
+   const ensure=()=>{if(field.firstElementChild!==label&&field.options.length)field.prepend(label)};
+   ensure();
+   new MutationObserver(ensure).observe(field,{childList:true});
+  }
+ }
+ // The picker focuses OPTION in Chromium. Keep playback hotkeys out of native navigation.
+ document.body.addEventListener('keydown',ev=>{
+  if(ev.target instanceof HTMLOptionElement)ev.stopPropagation()
+ });
+})();
+</script>

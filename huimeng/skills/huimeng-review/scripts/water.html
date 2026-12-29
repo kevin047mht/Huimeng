@@ -1,0 +1,460 @@
+<style>
+/* Full-screen image, a single contiguous glass sheet and sharp foreground controls. */
+body{--rim:25px;--inlay:14px;--board:#0c15267a;--ink:#07112796;--line:#e6f6ff28;--dim:#d1deec}
+body[data-look=amber]{--board:#231a1157;--ink:#1e140daf}
+body[data-look=iris]{--board:#130f345c;--ink:#15132cb8}
+body[data-look=rose]{--board:#33132457;--ink:#231021ab}
+body[data-look=ink]{--board:#12141c90;--ink:#0b0e15cd}
+body[data-look=glass]{--board:#15283850;--ink:#081c2c91}
+body.solidUi{--ink:#0b1425fa;--board:#0c1424ca}
+body.water #veil{display:none}
+#lake{position:fixed;pointer-events:none;inset:0;z-index:-2;overflow:hidden;background:#0d1524;visibility:hidden}
+.water #lake{visibility:visible}
+#scenery{position:absolute;display:block;max-width:none;user-select:none}
+body #lens{inset:0;background:linear-gradient(180deg,#0408151f,transparent 50%,#04112638);backdrop-filter:none}
+#sunbeam,#prism{position:absolute;inset:0;overflow:hidden;pointer-events:none}
+#sunbeam:before,#sunbeam:after{content:'';position:absolute;top:-15%;left:-9%;width:67%;height:115%;background:linear-gradient(117deg,transparent 18%,#fff9cd27 32%,#ffe8b529 38%,transparent 51%,#ffe6a41c 55%,transparent 63%);animation:sunrise 18s ease-in-out infinite alternate}
+#sunbeam:after{left:16%;width:42%;transform:rotate(-8deg);animation-delay:-8s;animation-duration:24s;opacity:.6}
+@keyframes sunrise{0%{transform:translate3d(-9%,0,0);opacity:.15}65%{opacity:.75}100%{transform:translate3d(15%,3%,0);opacity:.5}}
+#prism{border-radius:inherit;z-index:0}
+#prism:before{content:'';position:absolute;width:34%;inset:0 auto 0 0;background:linear-gradient(110deg,transparent 28%,#fffbec09 33%,#fffce014 43%,transparent 60%);animation:reflectedLight 23s ease-in-out infinite alternate}
+@keyframes reflectedLight{from{transform:translate3d(-80%,0,0)}to{transform:translate3d(275%,0,0)}}
+body:not(.water) #sunbeam,.quietUi #sunbeam,.quietUi #prism{display:none}
+.still #prism:before,.still #sunbeam:before,.still #sunbeam:after,body:has(dialog[open]) :is(#sunbeam,#prism):before,body:has(dialog[open]) #sunbeam:after{animation-play-state:paused}
+#work{isolation:isolate;position:relative;border-radius:var(--rim);border:1px solid #ffffff52;border-top-color:#ffffffad;border-left-color:#ffffff75;gap:14px;background:linear-gradient(136deg,#ffffff2b,transparent 21%,#deefff09 79%,#f1fbff25),var(--board);padding:var(--inlay);backdrop-filter:blur(7px) saturate(132%);box-shadow:0 16px 48px #04091540,inset 0 2px 1px #fff4,inset 1px 0 4px #ddffff44,inset -1px -2px 3px #ffffff28,inset 0 0 17px #e3faff1a}
+#work:before{content:'';position:absolute;inset:0;border-radius:inherit;border:0;pointer-events:none;padding:5px;mask:linear-gradient(#000 0 0) content-box,linear-gradient(#000 0 0);mask-composite:exclude;background:linear-gradient(135deg,#f7ffff66 0%,transparent 6% 34%,#bae5f31a 37%,transparent 43% 84%,#fefbffd4 98%);box-shadow:inset -2px -3px 3px #b7dcff45}
+#work>section,#rail{min-width:0;z-index:1}
+body[data-look] #work :is(#deck,#bar,#rail aside,#studio,#padBox),body[data-look] #work>section>.row:has(#name){background:linear-gradient(120deg,var(--haze),transparent 70%),var(--ink);border:1px solid #e1eeff22;border-top-color:#ebfaff42;backdrop-filter:none;box-shadow:0 4px 13px #0001,inset 0 1px #fff1}
+body[data-look] #work #deck .cut{background:none;backdrop-filter:none}
+body[data-look] #work #rail #modes button:not(.on){color:#e6efff;background:#e5f4ff0d}
+body[data-look] #work #rail #modes button:hover:not(.on){background:#e5f4ff23}
+#work #name,#work .tip,#work #limits,#work #help{ text-shadow:0 1px 3px #01091277}
+#work :is(#sync:not(:empty),#policy:not([hidden])){color:#ebf4ff;margin:8px 0 0;padding:5px 10px;background:var(--ink);border-radius:10px;width:fit-content;max-width:100%;overflow-wrap:anywhere}
+body[data-look] #work #colors button.on{outline:2px solid #fff;outline-offset:1px}
+body[data-look] header{background:linear-gradient(100deg,var(--haze),transparent),#070f1dbf;backdrop-filter:blur(10px)}
+#waterView{border-radius:50%;padding:0;width:32px;min-width:30px;color:#e6edff}
+#waterView svg{width:17px;height:17px;fill:none;stroke:currentColor;stroke-width:1.6}
+body.clearScene{overflow:hidden}
+.clearScene main,.clearScene header>*:not(#waterView),.clearScene #lens{visibility:hidden;pointer-events:none}
+body.clearScene header{background:transparent!important;border:0;backdrop-filter:none;box-shadow:none}
+.clearScene #waterView{position:fixed;top:12px;right:14px;z-index:20;background:#091323a8}
+#vaultExtra{flex:none;max-height:40%;overflow:auto;padding:0 10px}
+#vaultExtra:has(details[open]){max-height:48%}
+#vault .vh-detail{overflow:auto}
+#vault .vh-meta{color:#c8d7e8}
+body[data-look] #vault{--v-sub:#cbd7e9}
+@media(min-width:941px){
+ main{padding:clamp(13px,1.6vw,30px);max-width:1800px}
+ #work{grid-template-columns:minmax(0,1fr) clamp(340px,36%,530px);align-items:start}
+ #work>section{position:relative;top:auto}
+ #work #rail{display:flex;flex-direction:column;gap:13px;max-height:calc(100dvh - 30px)}
+ #rail #studio{margin:0;padding:8px}
+ #rail #studio,#rail aside{flex:none}
+ #work #bar{margin:9px 0}
+ #screen{margin:9px 0}
+}
+@media(min-width:941px) and (max-width:1250px){
+ #bar #tools{flex-basis:100%;justify-content:space-between}#bar #tools button{flex:1}#bar #colors{margin-right:auto;gap:11px;padding:3px 7px}#bar .grow{display:none}#bar #undo:after{content:'撤销'}#bar #redo:after{content:'重做'}#bar #undo,#bar #redo{min-height:25px;padding:4px 8px}
+ #work #spec{display:none}
+}
+@media(max-width:940px){
+ body{--rim:20px;--inlay:9px}main{padding:10px}#work{gap:9px}
+}
+@media(max-width:545px){
+ body{--rim:17px;--inlay:6px}main{padding:8px 6px}header{padding:9px 8px}
+ #work #bar #tools button{padding:4px 2px}#work #bar #tools{gap:0!important}#work #bar{margin:7px 0}
+ #work #name{font-size:12px}#work #screen{margin:7px 0}
+ #work #studio{padding:3px}
+ #work #modes button{font-size:11.5px}
+}
+@media(max-width:400px){header .brandname,header #save{display:none}header #vaultOpen svg{display:none}header button{padding:4px 6px}header #waterView{width:27px;min-height:27px;min-width:27px}body header{gap:4px}#work #bar #tools button svg{width:13px}}
+@media(max-width:360px){header .vnum{display:none}header .badge{width:23px;height:23px}#work #rail aside{padding:11px}#work #bar #tools button{font-size:11.5px}#work .cut button{padding:4px}#work #more{max-width:57px}}
+@media(max-height:650px){#vault{overflow:auto}#vault .vh-body{flex:none;min-height:246px}#vault #vaultExtra:has(details[open]){max-height:none}}
+@media(prefers-reduced-motion:reduce){#sunbeam,#prism{display:none}}
+@media(prefers-reduced-transparency:reduce){body[data-look]{--ink:#0c1224fb;--board:#141d2dfc}}
+
+#looks{width:min(416px,calc(100vw - 18px));max-height:calc(100dvh - 22px);padding:16px;overflow:auto;scrollbar-width:thin;background:linear-gradient(137deg,#243345f7,#111925fa 60%,#171a2af7);border-color:#ebffff55}
+#looks::backdrop{background:#05112238;backdrop-filter:none}
+#wallTabs{display:flex;gap:4px;border-radius:12px;background:#070d1766;padding:4px;margin:12px 0}
+#wallTabs button{flex:1;color:#b5c3d3;background:none;border:none}
+#wallTabs button.on{background:#ecffff22;color:#fff;box-shadow:inset 0 1px #ffffff38}
+#wallShelf{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px;max-height:168px;overflow:auto;scrollbar-width:thin;padding:2px}
+#wallShelf button{display:block;position:relative;padding:0;height:76px;border:1px solid #d3feff24;border-radius:12px;overflow:hidden;background:linear-gradient(135deg,#314063,#206363 46%,#7ea5ec);text-align:left}
+#wallShelf button[aria-pressed=true]{outline:2px solid var(--mint);outline-offset:0}
+#wallShelf button[aria-pressed=true]:after{content:'✓';position:absolute;right:6px;top:6px;background:var(--mint);border-radius:50%;color:#081626;font-weight:700;text-align:center;width:18px;height:18px;line-height:18px}
+#wallShelf img{display:block;width:100%;height:100%;object-fit:cover}
+#wallShelf span{position:absolute;bottom:0;left:0;right:0;padding:10px 7px 5px;background:linear-gradient(transparent,#000b);color:white;text-overflow:ellipsis;white-space:nowrap;overflow:hidden;font-size:12px}
+#wallpaperOptions .row{margin:10px 0}
+#wallpaperOptions .subtle{font-size:12px;color:#ccdaeb;line-height:1.45}
+#wpImport{border-style:dashed;color:var(--mint);border-color:#cefff788;width:100%;background:#6de0ee0c;min-height:38px;margin-top:10px}
+#wpPreview{position:relative;overflow:hidden;touch-action:none;cursor:grab;margin:8px auto;background:#080f1b;border:1px solid #ecfaff52;border-radius:13px;box-shadow:0 6px 14px #0003}
+#wpPreview:active{cursor:grabbing}
+#wpPreview img{position:absolute;pointer-events:none;max-width:none;user-select:none}
+#wpPreview:focus-visible{outline:2px solid var(--mint)}
+#wpPreview:active:before{content:'';position:absolute;inset:0;z-index:1;background:linear-gradient(90deg,#ffffff65 1px,transparent 1px) 0 0/33.333% 100%,linear-gradient(#ffffff65 1px,transparent 1px) 0 0/100% 33.333%}
+#wpLabel{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+#looks #wpZoom{width:100%;accent-color:var(--mint);min-width:64px;margin:0 10px}
+#looks .wpLink{border:0;background:none;padding:0 4px;color:var(--mint);min-height:28px;font-size:12px}
+#looks #wpRemove{color:#ffc5c2}
+#wpMessage{font-size:12px;line-height:1.4;overflow-wrap:anywhere;color:#bdd4de;min-height:17px}
+#wpMessage.warn{color:#ffd0a0}
+#wallpaperOptions{border-bottom:1px solid var(--line);padding-bottom:10px;margin-bottom:7px}
+#looks input[type=checkbox]{cursor:pointer}
+#looks.working #wallpaperOptions{pointer-events:none;opacity:.7}
+#looks.dragging{outline:2px solid var(--mint)}
+@media(min-width:960px){#looks{margin-right:22px}}
+@media(max-width:500px){#looks{padding:12px}#wallShelf button{height:63px}}
+
+#looks #wpCompose label{white-space:nowrap}
+#wpPercent{min-width:42px;text-align:end}
+body #work #rail aside{align-self:stretch;width:100%}
+body #work{backdrop-filter:none;background:linear-gradient(131deg,#e7f8ff35,transparent 15%,#eeeffe0a 74%,#e3f5ff24),#0c12232b}
+body #work #prism{backdrop-filter:blur(5px) saturate(125%);background:var(--board);inset:3px;border-radius:calc(var(--rim) - 3px)}
+body #work>section,body #work>#rail{z-index:1}
+body[data-look] #work :is(#bar,#deck,#rail aside,#studio,#padBox),body[data-look] #work>section>.row:has(#name){background:linear-gradient(130deg,var(--haze),transparent 70%),color-mix(in srgb,var(--ink) 76%,#101726)}
+#looks .row,#wallpaperOptions .row{flex-wrap:nowrap}
+@media(min-width:941px){
+ body #work{grid-template-columns:minmax(0,1fr) clamp(350px,42%,700px);gap:16px}
+ body #work #rail{align-self:stretch;justify-content:space-between;max-height:calc(100dvh - 35px)}
+ body #work #rail aside{margin:0}
+ body #work #rail #list{max-height:clamp(150px,26vh,350px)}
+ body #work #rail .empty{padding:11px 8px}
+ body #work #rail #studio{margin-bottom:0}
+ body #work #rail .line{margin:9px 0}
+ body #work #prism{mask-image:radial-gradient(ellipse 25% 23% at 69% 31%,#0001 8%,#0003 37%,#000 99%)}
+ body #work #bar #tools button{padding:5px 6px}
+ body #work #rail #modes button{font-size:13px}
+}
+@media(min-width:941px) and (max-width:1380px){
+ #work #bar #tools{flex-basis:100%;justify-content:space-between}#work #bar #tools button{flex:1}#work #bar #colors{margin-right:auto;gap:10px;padding:3px 8px}#work #bar .grow{display:none}#work #bar #undo:after{content:'撤销'}#work #bar #redo:after{content:'重做'}#work #bar #undo,#work #bar #redo{min-height:24px;padding:3px 8px}
+ #work #spec{display:none}
+}
+@media(max-width:940px){
+ body #work #prism{backdrop-filter:blur(2px) saturate(118%);background:#0c142527}
+ body #work #bar #tools button{padding:5px 4px}
+}
+@media(max-width:430px){body #work #bar #tools button{padding:4px 2px}#wallShelf button{height:62px}}
+@media(max-width:367px){body #work #bar #tools button{padding:3px 1px}#work #tools button svg{display:none}}
+@media(max-width:480px){header #save{display:none}}
+@media(prefers-reduced-transparency:reduce){body #work #prism{mask-image:none;background:#0b1224ef}}
+body.solidUi #work #prism{mask-image:none;background:#0b1424e6}
+
+#glassSettings{border-top:1px solid #deeeff20;padding-top:5px;margin-top:6px}
+#looks #glassSettings label{white-space:nowrap;gap:10px}
+#looks #glassSettings input{min-width:60px;flex:1;accent-color:var(--mint)}
+#looks #glassSettings output{min-width:42px;text-align:right;font-variant-numeric:tabular-nums}
+#looks{max-height:calc(100dvh - 18px);backdrop-filter:blur(3px)}
+#looks:has(#frost:active,#sun:active){background:#0b1424d1}
+body #work{background:linear-gradient(138deg,#fbfdff38,transparent 12%,transparent 85%,#ebf7ff2c),#07102514}
+body[data-look] #work #prism{background:linear-gradient(145deg,#f3e9dd15,#130d0714 45%,#0813212d);backdrop-filter:var(--frost,blur(.5px))}
+body[data-look] header{backdrop-filter:var(--frost,blur(.5px))}
+body[data-look] #work #rail aside{width:100%}
+body.solidUi[data-look] #work #prism{background:#0f1929ba}
+body[data-look] #work #rail #modes button:not(.on){background:#effaff14}
+body #work #prism:before{display:none}
+body.water #work #prism:before{display:block;inset:-8% auto -8% -5%;width:72%;background:linear-gradient(122deg,transparent 19%,#ffffdd26 24%,#ffedc453 28%,transparent 31%,#ffdfa22d 34%,transparent 47%);animation:reflect9 15s ease-in-out infinite alternate}
+@keyframes reflect9{from{transform:translate3d(-10%,0,0);opacity:.24}to{transform:translate3d(36%,0,0);opacity:.84}}
+body.water #sunbeam{opacity:var(--day,.56);mix-blend-mode:screen}
+body.water #sunbeam:before{height:120%;width:90%;left:0;top:0;transform-origin:22% 2%;background:linear-gradient(122deg,transparent 15%,#fff3d933 19%,#ffdb9099 25%,transparent 29%,#ffecd07a 32%,#fff5c544 34%,transparent 35%,#ffd69a4a 42%,transparent 47%);animation:morning9 14s cubic-bezier(.3,.05,.64,.96) infinite alternate}
+body.water #sunbeam:after{width:76%;left:10%;height:108%;top:0;transform-origin:26% 0;background:radial-gradient(ellipse 54% 43% at 25% 6%,#fff6da99,transparent),linear-gradient(121deg,transparent 23%,#fffac938 25%,transparent 26%,#ffeca05a 31%,transparent 44%);animation:morning9 21s ease-in-out -8s infinite alternate}
+@keyframes morning9{0%{transform:translate3d(-5%,0,0) rotate(-1deg);opacity:.38}52%{opacity:.95}100%{transform:translate3d(9%,0,0) rotate(2deg);opacity:.57}}
+body.water #work #prism:after{content:'';position:absolute;inset:0;border-radius:inherit;pointer-events:none;opacity:var(--day,.56);box-shadow:inset 3px 3px 6px #fff1bf59,inset -2px -1px 4px #ffeabb55}
+body.water #work #prism:before{filter:opacity(var(--day,.56))}
+body.water.still #sunbeam:before,body.water.still #sunbeam:after,body.water.still #work #prism:before,body.water:has(dialog[open]) #sunbeam:before,body.water:has(dialog[open]) #sunbeam:after,body.water:has(dialog[open]) #work #prism:before{animation-play-state:paused}
+body.quietUi #sunbeam,body.quietUi #work #prism{display:block}
+body.water.quietUi #sunbeam:before,body.water.quietUi #sunbeam:after,body.water.quietUi #work #prism:before{animation:none;opacity:.5}
+@media(prefers-reduced-motion:reduce){
+ body.water #sunbeam:before,body.water #sunbeam:after,body.water #work #prism:before{animation:none;opacity:.48}
+}
+@media(max-width:460px){#looks #glassSettings label{min-height:32px}#looks label{min-height:32px}#looks #wallShelf button{height:54px}}
+@media(prefers-reduced-transparency:reduce){body[data-look] #work #prism{background:#11182bee}}
+/* Framecut Maru • local rounded UI, SIL OFL 1.1 in OFL.txt. */
+@font-face{font-family:'Framecut Maru';src:url('maru.woff') format('woff');font-style:normal;font-weight:400;font-display:swap;unicode-range:U+3000-30FF,U+3400-9FFF,U+FF01-FF5E}
+:root{--maru:'Framecut Maru','Yu Gothic UI','Microsoft YaHei UI','Microsoft YaHei','Segoe UI',sans-serif}
+body,body dialog,body :is(button,input,textarea,select,option,output),#work #fxpane :is(button,input,select),#vault :is(button,input,select){font-family:var(--maru)}
+header strong,header b,header .brandname,#work #modes button,#looks legend{letter-spacing:.03em}
+header strong,header b,#work #modes button[aria-pressed=true]{font-weight:700}
+body :is(time,.num),body input[type=number],body #padCode,body #looks #glassSettings output,body #wpPercent{font-family:Consolas,ui-monospace,monospace;font-variant-numeric:tabular-nums}
+body[data-look] #work #studio #editpane .subtle{color:#f4f7ff;text-shadow:0 1px 3px #080d1b;opacity:1}
+@media(max-width:470px) and (orientation:portrait) and (prefers-reduced-transparency:no-preference){
+ body.water[data-look]:not(.solidUi) #work #bar{
+  background:linear-gradient(to bottom,#0b162abf 0%,#0b162aa8 36%,transparent 58%),
+             linear-gradient(to right,#0b162aa6 0%,#0b162a99 22%,#0b162a16 41%,#0b162a0a 63%,#0b162abf 78%);
+ }
+}
+</style>
+<div id="lake" aria-hidden="true"><img alt="" id="scenery" draggable="false"><div id="sunbeam"></div></div>
+<template id="wallTemplate">
+<div id="wallTabs"><button id="tabWall" class="on">壁纸</button><button id="tabPalette">配色</button></div>
+<div id="wallpaperOptions">
+ <div id="wallShelf"></div>
+ <input hidden id="wpFiles" type="file" multiple accept="image/jpeg,image/png,image/webp">
+ <button id="wpImport">＋ 选择本地图片 · 可多选或拖入</button>
+ <label title="只从已添加的图片中选取，新窗口打开时切换">打开时自动选图<input id="wpAuto" type="checkbox"></label>
+ <div id="wpCompose">
+  <div class="row"><span id="wpLabel" class="grow"></span><button class="wpLink" id="wpFit">自动铺满</button><button class="wpLink" id="wpRemove">移除</button></div>
+  <div id="wpPreview" tabindex="0" role="group" aria-label="拖动或按方向键调整壁纸位置"><img alt="" draggable="false" id="wpThumbnail"></div>
+  <label><span>缩放</span><input id="wpZoom" type="range" min="100" max="200" value="100"><output id="wpPercent">100%</output></label>
+ </div>
+ <div id="wpMessage" role="status"></div>
+</div><div id="glassSettings">
+<label>磨砂<input id="frost" type="range" value="5" min="0" max="100"><output id="frostVal">5%</output></label>
+<label>日光<input id="sun" type="range" value="56" min="0" max="100"><output id="sunVal">56%</output></label>
+</div></template>
+<button id="waterView" title="欣赏壁纸" aria-label="欣赏壁纸"><svg viewBox="0 0 24 24"><path d="M3 9V4h5m8 0h5M3 15v5h5m8 0h5v-5M7 15l4-5 3 4 2-2 2 3"/></svg></button>
+<script>
+(()=>{
+ const body=document.body,dlg=$('looks'),scene=$('lake'),hero=scene.dataset.hero||'',toggle=$('waterView');let screenImage=$('scenery');
+ const tray=$('wallControls');
+ tray.append($('wallTemplate').content.cloneNode(true));
+ const preview=$('wpPreview'),shelf=$('wallShelf'),files=$('wpFiles'),thumb=$('wpThumbnail');
+ $('skinSwitch').after(toggle);
+ const prism=document.createElement('div');prism.id='prism';prism.setAttribute('aria-hidden','true');$('work').append(prism);
+ const note=(s,warn=false)=>{$('wpMessage').textContent=s;$('wpMessage').classList.toggle('warn',warn)};
+ const folderKey='wall-choice-'+location.pathname;
+ const builtin=hero?'default':'abstract';
+ let lib={selected:builtin,profiles:{},items:[],auto:false},chosen=builtin,loaded='',nonce=0,writes=Promise.resolve(),saveTimer=0,dragStart=null,loading=false,pendingSave=false;
+ const defaultCrop=id=>({zoom:1,x:id==='default' ? .55 : .5,y:id==='default' ? .42 : .5});
+ const crop=id=>(innerWidth<innerHeight?lib.profiles[id]?.narrow:lib.profiles[id])||defaultCrop(id);
+ const find=id=>lib.items.find(x=>x.id===id);
+ const path=(id,small=false)=>id==='default'?(small&&hero?hero+'-mini':hero):id==='abstract'?'':'wallpaper-'+(small?'thumb':'image')+'?id='+encodeURIComponent(id);
+ const sayReady=()=>note(chosen==='abstract'?'可添加 JPG、PNG 和 WebP 静态图片。':'拖动预览调整位置。横、竖窗口分别记住每张图的构图。');
+ function calc(width,height,asset,id){
+  const ratio=asset.naturalWidth/asset.naturalHeight;
+  if(!ratio||!width||!height)return null;
+  const f=crop(id),h=Math.max(height,width/ratio)*f.zoom,w=h*ratio;
+  return {w,h,x:(width-w)*f.x,y:(height-h)*f.y}
+ }
+ function place(img,r){
+  if(!r)return;
+  Object.assign(img.style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})
+ }
+ function layout(){
+  const W=scene.clientWidth,H=scene.clientHeight;
+  if(loaded&&loaded!=='abstract'){
+   const r=calc(W,H,screenImage,loaded);place(screenImage,r);
+   if(r)Object.assign($('sunbeam').style,{left:r.x+'px',top:r.y+'px',width:r.w+'px',height:r.h+'px'})
+  }
+  if(!dlg.open||$('wallpaperOptions').hidden||chosen==='abstract'||!W||!H)return;
+  $('wpZoom').value=Math.round(crop(chosen).zoom*100);$('wpPercent').textContent=$('wpZoom').value+'%';
+  const scale=Math.min(preview.parentElement.clientWidth/W,Math.min(160,innerHeight*.19)/H);
+  preview.style.width=Math.max(20,W*scale)+'px';preview.style.height=Math.max(20,H*scale)+'px';
+  const r=calc(preview.clientWidth,preview.clientHeight,screenImage,chosen);
+  if(loaded===chosen)place(thumb,r)
+ }
+ function showCurrent(){
+  const item=find(chosen),isPlain=chosen==='abstract';
+  $('wpCompose').hidden=isPlain;
+  $('wpRemove').hidden=!item;
+  $('wpRemove').textContent='移除';
+  $('wpLabel').textContent=item?item.name:'水镜';
+  $('wpAuto').disabled=!lib.items.length;
+  $('wpAuto').checked=lib.auto;
+  if(!isPlain){
+   const f=crop(chosen);$('wpZoom').value=Math.round(f.zoom*100);$('wpPercent').textContent=$('wpZoom').value+'%';
+   if(dlg.open&&loaded===chosen&&activeImage&&thumb.src!==activeImage)thumb.src=activeImage
+  }
+  for(const b of shelf.children)b.setAttribute('aria-pressed',String(b.dataset.id===chosen));
+  layout()
+ }
+ let activeImage='',inflight=null,dragFrame=0;
+ async function display(id){
+  chosen=id;showCurrent();
+  const rev=++nonce;
+  inflight?.abort();inflight=null;
+  if(id==='abstract'||!path(id)){
+   body.classList.remove('water');loaded='abstract';suspendArt();
+   if(activeImage){URL.revokeObjectURL(activeImage);activeImage='';screenImage.removeAttribute('src');thumb.removeAttribute('src')}
+   return
+  }
+  if(id===loaded&&screenImage.complete)return layout();
+  const replacement=new Image();replacement.decoding='async';replacement.draggable=false;replacement.alt='';
+  let object='';
+  try{
+   inflight=new AbortController();
+   const file=await fetch(path(id),{signal:inflight.signal});
+   if(!file.ok)throw Error('未能读取壁纸');
+   const blob=await file.blob();if(rev!==nonce)return;
+   object=URL.createObjectURL(blob);replacement.src=object;
+   await replacement.decode();if(rev!==nonce)return;
+   replacement.id='scenery';screenImage.replaceWith(replacement);screenImage=replacement;
+   if(activeImage)URL.revokeObjectURL(activeImage);
+   activeImage=object;object='';thumb.src=activeImage;
+   loaded=id;body.classList.add('water');layout();suspendArt()
+  }catch{
+   if(rev!==nonce)return;
+   loaded='abstract';body.classList.remove('water');note('图片无法读取，暂用极光背景。',true)
+  }finally{if(object)URL.revokeObjectURL(object)}
+ }
+ function drawList(){
+  shelf.replaceChildren();
+  const rows=[{id:'abstract',name:'极光'}];
+  if(hero)rows.push({id:'default',name:'水镜'});
+  for(const item of rows.concat(lib.items)){
+   const b=btn('',()=>choose(item.id));b.dataset.id=item.id;b.title=item.name;
+   if(item.id!=='abstract'){
+    const img=document.createElement('img');img.alt='';img.loading='lazy';img.src=path(item.id,true);b.append(img)
+   }
+   const label=document.createElement('span');label.textContent=item.name.replace(/\.(png|jpe?g|webp)$/i,'');b.append(label);shelf.append(b)
+  }
+  showCurrent()
+ }
+ let edits={changes:{}};
+ function queueSave(delay=0){
+  if(!delay)Object.assign(edits,{selected:lib.selected,auto:lib.auto});
+  pendingSave=true;clearTimeout(saveTimer);saveTimer=setTimeout(persist,delay)
+ }
+ function persist(){
+  clearTimeout(saveTimer);
+  if(!pendingSave)return writes;
+  const payload=JSON.stringify(edits);edits={changes:{}};pendingSave=false;
+  writes=writes.then(()=>api('wallpaper-save',{method:'POST',body:payload,keepalive:payload.length<16000})).catch(()=>{note('保存失败，请重新打开壁纸设置。',true)});
+  return writes
+ }
+ function choose(id){
+  lib.selected=id;lib.auto=false;display(id);queueSave();sayReady()
+ }
+ function frame(patch){
+  const {x,y,zoom}={...crop(chosen),...patch};
+  const fields=innerWidth<innerHeight?{narrow:{x,y,zoom}}:{x,y,zoom};
+  lib.profiles[chosen]={...(lib.profiles[chosen]||defaultCrop(chosen)),...fields};
+  edits.changes[chosen]={...edits.changes[chosen],...fields};
+  if(!dragFrame)dragFrame=requestAnimationFrame(()=>{dragFrame=0;layout()});
+  queueSave(230)
+ }
+ function pickAuto(){
+  if(!lib.auto||!lib.items.length)return lib.selected==='default'?builtin:lib.selected;
+  let value;
+  try{value=sessionStorage.getItem(folderKey)}catch{}
+  if(!find(value))value=lib.items[Math.floor(Math.random()*lib.items.length)].id;
+  try{sessionStorage.setItem(folderKey,value)}catch{}
+  return value
+ }
+ async function start(){
+  try{lib=await api('wallpaper-list');await display(pickAuto());if(dlg.open)drawList()}
+  catch{note('无法读取壁纸库，请检查存储空间。',true)}
+ }
+ let levelsDirty=false,levelTimer=0,levels=Promise.resolve();
+ const lightValues=()=>({blur:+$('frost').value,light:+$('sun').value});
+ function glassStyle(){
+  const {blur,light}=lightValues();
+  body.style.setProperty('--frost',blur?'blur('+(blur/10)+'px)':'none');
+  body.style.setProperty('--day',light/100);
+  $('frostVal').textContent=blur?blur+'%':'清透';$('sunVal').textContent=light+'%'
+ }
+ async function glassRead(){
+  try{const j=await api('glass');
+   if(levelsDirty)return;
+   $('frost').value=j.blur??5;$('sun').value=j.light??56;glassStyle()
+  }catch{}
+ }
+ function glassSave(){
+  clearTimeout(levelTimer);if(!levelsDirty)return levels;
+  levelsDirty=false;
+  const payload=JSON.stringify(lightValues());
+  levels=levels.then(()=>api('glass',{method:'POST',body:payload,keepalive:true})).catch(()=>note('磨砂与日光未保存，请重试。',true));
+  return levels
+ }
+ for(const field of [$('frost'),$('sun')]){
+  field.oninput=()=>{levelsDirty=true;glassStyle();clearTimeout(levelTimer);levelTimer=setTimeout(glassSave,240)};
+  field.onchange=glassSave
+ }
+ window.addEventListener('pagehide',glassSave);dlg.addEventListener('close',glassSave);
+ glassRead();
+ const initial=start();
+ function busy(on){loading=on;dlg.classList.toggle('working',on);$('finishLook').disabled=on}
+ async function add(list){
+  if(loading||!list.length)return;
+  busy(true);const errors=[];let first='';
+  try{
+   await initial;await persist();
+   for(const [i,file] of list.entries()){
+    note('正在加入图片 '+(i+1)+' / '+list.length);
+    try{
+     if(!file.size||file.size>32*1024*1024)throw Error('单张图片需要小于 32 MB');
+     const {id}=await api('wallpaper-add?name='+encodeURIComponent(file.name),{method:'POST',body:file});
+     if(!first)first=id
+    }catch(e){errors.push(e.message)}
+   }
+   lib=await api('wallpaper-list');drawList();if(first)choose(first);
+   if(errors.length)note('有 '+errors.length+' 张未加入。'+errors[0],true)
+  }catch(e){note(e.message,true)}finally{busy(false)}
+ }
+ $('wpFiles').onchange=()=>{const list=Array.from(files.files);files.value='';add(list)};
+ $('wpImport').onclick=()=>files.click();
+ for(const type of ['dragenter','dragover','dragleave','drop'])dlg.addEventListener(type,ev=>{
+  ev.stopPropagation();ev.preventDefault();
+  dlg.classList.toggle('dragging',type==='dragenter'||type==='dragover');
+  if(type==='drop'){tab(true);add(Array.from(ev.dataTransfer.files))}
+ });
+ $('wpRemove').onclick=async()=>{
+  if(!find(chosen))return;
+  if($('wpRemove').textContent==='移除'){$('wpRemove').textContent='确认移除';return note('只移除壁纸库里的副本，原文件不动。')}
+  busy(true);
+  try{
+   await persist();lib=await api('wallpaper-remove',{method:'POST',body:JSON.stringify({id:chosen})});
+   await display(pickAuto());drawList();sayReady()
+  }catch(e){note(e.message,true)}finally{busy(false)}
+ };
+ $('wpAuto').onchange=()=>{
+  lib.auto=$('wpAuto').checked;
+  if(lib.auto){
+   const list=lib.items.filter(i=>i.id!==chosen);let id=list.length?list[Math.floor(Math.random()*list.length)].id:lib.items[0].id;
+   try{sessionStorage.setItem(folderKey,id)}catch{}
+   display(id);note('新开窗口自动从添加的图片里选一张，剪辑中不换图。')
+  }else{lib.selected=chosen;sayReady()}
+  queueSave()
+ };
+ $('wpZoom').oninput=()=>frame({zoom:Number($('wpZoom').value)/100});
+ $('wpFit').onclick=()=>frame(defaultCrop(chosen));
+ preview.onpointerdown=ev=>{
+  if(ev.button!==0||loaded!==chosen)return;
+  const r=calc(preview.clientWidth,preview.clientHeight,screenImage,chosen);
+  if(!r)return;
+  dragStart={px:ev.clientX,py:ev.clientY,dx:r.w-preview.clientWidth,dy:r.h-preview.clientHeight,...crop(chosen)};
+  preview.setPointerCapture(ev.pointerId)
+ };
+ preview.onpointermove=ev=>{
+  if(!dragStart)return;const a=dragStart;
+  frame({x:a.dx>.1?clamp(a.x-(ev.clientX-a.px)/a.dx):a.x,y:a.dy>.1?clamp(a.y-(ev.clientY-a.py)/a.dy):a.y})
+ };
+ preview.onlostpointercapture=()=>{dragStart=null;persist()};
+ preview.onkeydown=ev=>{
+  if(!ev.key.startsWith('Arrow'))return;
+  const r=crop(chosen);ev.preventDefault();
+  frame({x:clamp(r.x+({ArrowRight:-.05,ArrowLeft:.05}[ev.key]||0)),y:clamp(r.y+({ArrowDown:-.05,ArrowUp:.05}[ev.key]||0))})
+ };
+ function tab(wall){
+  $('wallpaperOptions').hidden=!wall;$('colorsPanel').hidden=wall;
+  $('tabWall').classList.toggle('on',wall);$('tabPalette').classList.toggle('on',!wall);
+  if(wall)layout()
+ }
+ $('tabWall').onclick=()=>tab(true);$('tabPalette').onclick=()=>tab(false);
+ $('skinSwitch').onclick=async()=>{
+  if(!v.paused)v.pause();
+  dlg.showModal();tab(true);glassSave().then(glassRead);await initial;await persist();if(!dlg.open)return;
+  try{const fresh=await api('wallpaper-list');
+   if(!loading&&!pendingSave){lib=fresh;await display(pickAuto())}
+  }catch(e){return note(e.message,true)}
+  drawList();sayReady()
+ };
+ dlg.addEventListener('close',()=>{persist();dragStart=null;shelf.replaceChildren()});
+ window.addEventListener('pagehide',persist);
+ function full(on){
+  if(on)v.pause();
+  body.classList.toggle('clearScene',on);
+  toggle.setAttribute('aria-pressed',String(on));
+  toggle.title=on?'返回剪辑 · Esc':'欣赏壁纸';toggle.setAttribute('aria-label',toggle.title);
+  toggle.querySelector('path').setAttribute('d',on?'M6 6l12 12M6 18 18 6':'M3 9V4h5m8 0h5v5M3 15v5h5m8 0h5v-5M7 15l4-5 3 4 2-2 2 3')
+ }
+ toggle.onclick=()=>full(!body.classList.contains('clearScene'));
+ document.addEventListener('keydown',ev=>{
+  if(!body.classList.contains('clearScene'))return;
+  if(ev.key==='Escape')full(false);
+  if(!['Tab','Enter',' '].includes(ev.key))ev.preventDefault();
+  ev.stopImmediatePropagation()
+ },true);
+ window.addEventListener('resize',layout);
+ new ResizeObserver(layout).observe(scene);
+})();
+</script>
